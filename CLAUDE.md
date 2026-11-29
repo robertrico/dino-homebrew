@@ -72,8 +72,8 @@ vector, `0x9090` in RAM: INT pushes PC and jumps there; whoever EIs plants
 `JMP handler`. `PROG_imon` is the monitor's language with input on the
 RDA interrupt, a 16-byte ring, Ctrl-C break (SECTION "The monitor").
 
-**FACT — SCELBAL BASIC runs on DINO (2026-10-06).** **`PROG_basic` is in
-`U24`** (crc `0xC34C`): `PROG_imon` verbatim at 0x0000, then SCELBAL
+**FACT — SCELBAL BASIC runs on DINO (2026-10-06, on the breadboard).**
+`PROG_basic` (crc `0xC34C`): `PROG_imon` verbatim at 0x0000, then SCELBAL
 (8008, 1974) translated by `docs/notes/scelbal_xlate.py` into
 `asm/basic.asm` (GENERATED). `G 0A00` cold, `G 0A03` warm. On silicon:
 HELLO/GOTO loop, LIST, Ctrl-C, `PRINT 2/3` = ` 0.6666667` (the 8008's
@@ -157,9 +157,37 @@ pins good (2026-09-29). An alternative form, `AND(WRITE_DIR, TO0)` on
 `.git/sdd/RAM_RET_FETCH.md`.
 
 **OPEN:**
-- `SERIAL_RX_A0.md`: received bytes lose 1->0 bits; 22 pF on `U103.28`
-  (A0) is a marked partial fix and stays in; not the write runt (tested
-  2026-09-29 with the gate in, 22 pF out: fails 4/4).
+- `SERIAL_RX_A0.md`: a received byte sometimes read wrong; a 74LS244 at
+  the UART stops it on the bench, cause not proven. The fault (2026-11-27,
+  Rev 1.0, the card on a breadboard on jumper wires;
+  `.git/sdd/tools/uart_witness.py`, scope captures in
+  `docs/captures/rev1_0/2026-11-27_ffscope_*`): on the read that clears
+  data-ready the 16550 presents register 001 (IER) and the CPU gets
+  data AND IER; `~RD`'s falling edge starts a ~60 MHz ring on the card's
+  ground and every low input, A0 to 1.2 V; the 16550 was also Master Reset
+  in mid-run. Old breadboard, best state: first read of 0xFF wrong 12%
+  (0.6% with 200 ohm in `~RD`), typed digits wrong 0.09% FIFO off, 1.75%
+  FIFO on. **2026-11-28, a 74LS244 added beside `U103` on the same breadboard
+  card, nothing else changed** (enables grounded; A0-A2, `~RD`, `~WR`, then `RESET_B` to
+  MR, all from the slot through it; no series resistor, no caps; U24 =
+  PROG_basic, `J14` 1-2; `docs/captures/rev1_0/2026-11-28_uart_witness.log`):
+  with five signals buffered and MR direct, 1 wrong first read in 2400, 2
+  Master Resets and 1 hang in 9 runs; with MR buffered too, 0 wrong in
+  4000 first reads, 0 resets in 10 runs, typed digits 0 wrong in 9000 FIFO
+  off and 0 in 9000 FIFO on. The same card without the '244 is the 11-27 numbers above. Open: 10
+  runs are a small count for the resets (2 in 9 before); the '244 is `U105`, drawn in `dino_serial/` 2026-11-28 (ERC 0 errors,
+  the 3 old warnings; netlist as built; FPGA twin with it in J2's card:
+  132/132 vs the oracle and the nine `--cards` runs byte-identical to
+  10-30; `dino_serial.kicad_pcb` does not have it yet).
+  Measured with a 5 cm probe ground (null +-0.08 V): A0 at `U103.28` rides
+  at 0.20 V and peaks 0.44-0.64 V, 34-36 ns after `~RD` falls, four
+  captures, none above 0.8 V. A clip-lead probe reads 0.25-1.2 V of pickup
+  on its own ground here and over-read this pin's peak by about 0.18 V
+  (x1.3) on the day. Estimate, not measured (Rico's ruling, 11-28): the
+  11-27 clip-lead 1.04-1.20 V without the '244 was about 0.8-1.0 V at the
+  pin, so the buffer takes a third to a half off the spike; "grounds
+  0.5 V apart" is dropped. Closed on the counts (SERIAL_RX_A0.md 36-41). The ROMs still turn the FIFO on
+  and read once; no ROM change is needed on this evidence.
 - One halt at PC 0x000x mid serial payload, 2026-09-29, once; RESET not
   probed at the time. ROM bytes 0x0001/0x0004 are 0xFF operands.
 - `CN+4` after a LOGIC function on the '382 has never been measured; the
@@ -173,8 +201,8 @@ pins good (2026-09-29). An alternative form, `AND(WRITE_DIR, TO0)` on
 - Why `isa` passed for months before the INT build if `U47` was this
   marginal (load/ground current on the ALU board? unmeasured), and why
   100 pF on `U47.11` helped (the race model predicts worse). No cap is on
-  `U47` now (Rico, 2026-10-29); the only pF-level cap on the machine is
-  the serial card's 22 pF on `U103.28`.
+  `U47` now (Rico, 2026-10-29); the serial card's 22 pF on `U103.28` came off
+  2026-11-26, so there is no pF-level cap on the machine.
 - Rev 1.0: `RDY` (edge pin 22) has its pull-up, `R33` 10k (Rico, 2026-10-28;
   PROPOSAL_DMA D6). The edge keeps `~{DMARQ}`/`~{DMAAK}`/`RDY`; the core
   does not honour `RDY`. The floppy card owns its timing (16 us/byte at
@@ -207,7 +235,21 @@ pins good (2026-09-29). An alternative form, `AND(WRITE_DIR, TO0)` on
   is (10 uF at U56.11 swamps the coupling; Rico). 5 boards ordered from PCBWay 2026-10-30 (through their audit 10-29). Power is an old ATX tower supply into
   `J9` (`.git/sdd/POWER.md` SECTION 8; draw 1.25-1.34 A); open: the unit's
   make and 5V rating, group regulation (TASK 2).
-  Boards are in hand (bare, 2026-11-14). Sockets: every IC socketed,
+  Boards are in hand (2026-11-14). Board 1 is soldered (sockets, passives,
+  `Y1`) and its clock and reset run on a 5 V bench supply into TP6
+  (2026-11-26, `U20 U27 U56` only: `U27.5` 1.024 MHz, `U27.9` follows
+  `SW2`; Rico's scope). Fully populated the same day, `PROG_probe` reads OB
+  `0x39`, `PROG_isa` `0xB4`, `PROG_isasoak` `0x00` on 10 of 10 runs (no
+  cards, 1.024 MHz, bench supply, no bodge). It draws 1.34 A; VCC at the
+  IC furthest from the entry is 4.84 V on the bench supply's clip leads and
+  5.01 V on the ATX supply through `J9` (Rico, DMM). With the serial
+  card connected to a slot, `PROG_basic` (`0xC34C`) in `U24` gives the imon
+  prompt, `W`/`D`/`O` work and `G 0A00` runs SCELBAL (Rico, 2026-11-26):
+  serial, the RDA interrupt and BASIC run on the PCB. Card zero (DIP) is
+  not connected. The chips came off the breadboard machine, which no
+  longer exists (2026-11); every breadboard reading in this file is
+  history. Unmeasured on the PCB: GND offsets, the T0 gate's margin.
+  Sockets: every IC socketed,
   machined on the ROMs `U9 U15 U23 U24`, stamped elsewhere (`U26`
   included), `Y1` soldered; a ZIF does not fit (the body covers each ROM's
   decoupling cap). Sockets for boards 1-2 in the Mouser cart 2026-11-14;
@@ -285,8 +327,11 @@ through the transparent '373s). All 15 `src=ROM` rows carry `mux_pc=True`.
 (`U74` '00 + `U75` '32 on the memory board; eight 2K slots decoded on
 M11-M13), RAM 0x8000-0xFFFF (`U26`). Card 0 = the DIP switch at 0x4000
 (`dino_io/`'s `U76` '138 -- not the ALU board's `U76` '157). Card 1 = the serial card at 0x4800 (`U101` '138, `U102`
-'245, `U103` PC16550D, `dino_serial/`), 9600 8N1, 3.6864 MHz can,
-`~IO_WR` from `U75.6` to `U103.18`. Cards see `M0-M15` as an input only;
+'245, `U103` PC16550D, `U105` '244, `dino_serial/`), 9600 8N1, 3.6864 MHz can.
+`U105` (enables grounded) buffers the slot's control lines at the UART
+(netlist 2026-11-28): `M0-M2` 2/4/6 -> 18/16/14 -> `U103.28/.27/.26` (`SA0-SA2`),
+`~IO_RD_Q` 11 -> 9 -> `U103.21` (`~SER_RD`), `~IO_WR` (`U75.6`) 13 -> 7 ->
+`U103.18` (`~SER_WR`), `RESET_B` 15 -> 5 -> `U103.35` (`SER_MR`). Cards see `M0-M15` as an input only;
 nothing but the CPU drives it: no DMA on DINO (Rico, 2026-10-28).
 
 **Analog parts of the design.** `R2` 100R series in the SP board's CLK
@@ -294,7 +339,8 @@ branch (without it the '169s double-clock). `C1` 10 uF / `R1` 10k reset RC
 through two sections of `U56` (`SN7414`), ~90 ms power-on reset; the
 16550's `MR` comes off `U75` g3 (`RESET_B`). GND and VCC starred to every
 board (2026-09-01). The RESET wire runs clear of CLK and the buses and is
-GND-wrapped (2026-09-06/27). 22 pF on `U103.28` (see OPEN).
+GND-wrapped (2026-09-06/27). The 22 pF on `U103.28` came off 2026-11-26
+(see OPEN).
 
 **Free gate sections** (netlist 2026-10-06): `U83` g3/g4 ('00, INT
 board; inputs strapped GND), `U36` g4 (PC board, '00), `U69` g2/g3/g4 (SP board, '08), `U56`
@@ -308,8 +354,10 @@ like `U77` b/c/d to `CW21`: not a spare-gate resource.
 **Clock.** 4.096 MHz can divided to 1.024 MHz; on the breadboard a jumper
 at `U27.3` picks a slower tap (500 kHz for timing discrimination). Rev 1.0
 has it as `J14`: 1-2 1.024 MHz, 3-4 512 kHz, 5-6 256 kHz, 7-8 128 kHz,
-9-10 STEP (one press of `SW3` = one CLK edge). `CLK` = `U27.5`, `RESET` = `U27.9`, both '74 totem-pole.
-Taps: `U20.14` 1.024 MHz, `.13` 512 kHz, `.12` 256 kHz, `.11` 128 kHz;
+9-10 STEP (one press of `SW3` = one CLK edge; 10/10 on board 1, 2026-11-26). `CLK` = `U27.5`, `RESET` = `U27.9`, both '74 totem-pole.
+Taps, named by the CLK they give (`U27` divides by two, so the pin itself
+runs at twice that: `U20.14` is 2.048 MHz on a scope): `U20.14` 1.024 MHz,
+`.13` 512 kHz, `.12` 256 kHz, `.11` 128 kHz;
 **`U20.15` is TC, NOT a tap** (also 128 kHz: hit 2026-10-06).
 On the breadboard STEP-CLOCK has no driver since the rig left; Rev 1.0 has
 `SW3` debounced through `U56` 5->6 onto `J14` pin 9, and `J13`/`JP3` 2-3
@@ -590,7 +638,7 @@ LIVE:
     .git/sdd/MISTAKES_MISSTEPS.md       every retraction and wrong model, dated
     .git/sdd/RAM_RET_FETCH.md           the RAM-fetch halt: chase, cause, gate,
                                         witnesses. CLOSED and DRAWN 2026-09-29
-    .git/sdd/SERIAL_RX_A0.md            RX loses 1->0 bits; 22 pF partial; OPEN
+    .git/sdd/SERIAL_RX_A0.md            RX first read wrong; '244 at the UART stops it (11-28)
     .git/sdd/PHASE_INT.md               interrupts: microcode, images, plan
     .git/sdd/PHASE_G_0.md               the monitor and ROM-as-data path
     .git/sdd/PHASE_G.md                 the serial card

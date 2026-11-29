@@ -78,7 +78,7 @@ def chip_refs(comps):
 # --- connectivity, all three projects ---------------------------------------
 
 @pytest.mark.parametrize('name, count', [('dino_core', 87), ('dino_io', 2),
-                                         ('dino_serial', 5)])
+                                         ('dino_serial', 6)])
 def test_every_chip_is_instanced(twin, name, count):
     comps, _, v = twin[name]
     want = {iref(r) for r in chip_refs(comps)}
