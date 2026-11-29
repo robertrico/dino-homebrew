@@ -492,7 +492,7 @@ def build():
     if os.path.exists(_sk):
         _s = open(_sk, "rb").read()
         L += [f"    PROG_isasoak.bin   0x{pr.crc16(_s):04X}  "
-              f"the 147, run 255 TIMES, failures totalled",
+              f"the 147, run 64 TIMES, failures totalled",
               "",
               "    ~9,400 subtest executions in under a tenth of a second.",
               "    OB is the total failure count, 0x00 for a clean soak.",

@@ -371,7 +371,7 @@ time the DIAG image is reburned — no reason to reburn just for this.
     IS the-one-failing. 0x00 is still clean, because ids
     start at 1.
 
-    PROG_isasoak.bin   0x9554  the 147, run 255 TIMES, failures totalled
+    PROG_isasoak.bin   0x9554  the 147, run 64 TIMES, failures totalled
 
     ~9,400 subtest executions in under a tenth of a second.
     OB is the total failure count, 0x00 for a clean soak.
