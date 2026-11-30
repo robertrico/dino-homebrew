@@ -620,7 +620,7 @@ bit 7 on D25; DIPs are SW1, bit 7 on H2.
 on the Proto card plus the DEADBEEF card (`dino_io`, the old card zero, is
 deleted). `python3 fpga/generators/fpga_twin_suite.py --seeds 1` (what
 `make fpga-twin` runs): every oracled image matches, then the serial and
-interrupt images with a host-side serial line (22 rows: sertx, serid,
+interrupt images with a host-side serial line (21 rows: sertx, serid,
 serlsr, serrx, imon, basic, intmask, inthalt, intflags, intcount, intaddr,
 intser, ...) all pass, 0 failing, contention 0. Interrupt rows are
 UNORACLED: a pass means the run matches the image's asm header, not the

@@ -3941,17 +3941,6 @@
 		)
 		(uuid "2c08f758-8f78-589f-8986-edaff1136d05")
 	)
-	(text "CARD ZERO -- the DIP switch, slot 0 (0x4000-0x47FF). Split out of dino_v0_0_2 2026-09-12;\nreferences unchanged (U76, SWITCH-GATE1, SW1, R17-R24, C48, C81) so PHASE_E.md still reads.\nTakes off the bus: ~{IO_RD_Q}, M11-M13, W0-7, +5V, GND. Gives back nothing (CARD-2).\nSlot decode is U76 on M11-M13, enabled by ~{IO_RD_Q} as built. +/-12V draw: none."
-		(exclude_from_sim no)
-		(at 121.92 46.51 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a7a3c926-bdbf-48bc-a790-c86b9a6d4686")
-	)
 	(junction
 		(at 232.41 118.11)
 		(diameter 0)
@@ -5079,6 +5068,11 @@
 			)
 		)
 	)
+  (text "CARD ZERO -- the DIP switch, slot 0 (0x4000-0x47FF), drawn on the Proto card.\nSW1 and the pull-ups R17-R24 sit on CD0-7 (pads J5.1-8); the card's own U3 '245 carries them to W.\nDIR is strapped low (JP2.2 to GND) and the '245 is enabled by ~{CARD_RD} (J4.1 to JP3.2): it drives W on reads only.\nSlot decode is the card's U1 '138: JP1 shunt in column 0. JP2 and JP3 stay open. +/-12V draw: none."
+    (at 121.92 46.51 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "67359f3c-1eae-4027-966e-c3abd990c9c2")
+  )
 	(symbol
 		(lib_id "Device:R")
 		(at 226.06 133.35 90)
