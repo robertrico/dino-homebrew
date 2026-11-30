@@ -1182,6 +1182,27 @@ async function main() {
     holeInfo: id => infoAt(index.byId(id)),
     router,
     partsLoaded: () => [...partGroups.keys()],
+    partModel: ref => partGroups.get(ref)?.userData.model ?? null,
+    partColours: ref => partGroups.get(ref)?.userData.colours ?? [],
+    // where a model's pin legs end, in footprint coordinates (the legs are the only geometry that reaches 3 mm below the board)
+    partPinTips: ref => {
+      const p = partGroups.get(ref)?.userData.geometry?.attributes.position;
+      if (!p) return [];
+      const tips = [];
+      for (let i = 0; i < p.count; i++) {
+        if (p.getY(i) > -2.99) continue;
+        const x = p.getX(i), z = p.getZ(i);
+        const t = tips.find(q => Math.hypot((q.x0 + q.x1) / 2 - x, (q.z0 + q.z1) / 2 - z) < 0.9);
+        if (t) { t.x0 = Math.min(t.x0, x); t.x1 = Math.max(t.x1, x); t.z0 = Math.min(t.z0, z); t.z1 = Math.max(t.z1, z); }
+        else tips.push({ x0: x, x1: x, z0: z, z1: z });
+      }
+      tips.forEach(t => { t.x = (t.x0 + t.x1) / 2; t.z = (t.z0 + t.z1) / 2; });
+      return tips.map(t => ({ x: t.x, y: t.z }));
+    },
+    partPadMisses: refs => refs.flatMap(ref => {
+      const spec = project.footprints[project.guest.parts.find(q => q.ref === ref).footprint], tips = window.__protosnap.partPinTips(ref);
+      return spec.pads.filter(pd => !tips.some(t => Math.hypot(t.x - pd.x, t.y - pd.y) < 0.1)).map(pd => `${ref}.${pd.num}`);
+    }),
     toast,
   };
   document.body.dataset.ready = '1';

@@ -8,7 +8,14 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 const MAT = {
   blk: new THREE.Color(0x1c1c20), pin: new THREE.Color(0xc9ccd2), gold: new THREE.Color(0xd8b04a),
   can: new THREE.Color(0xbfc3c9), disc: new THREE.Color(0xd98a2b),
+  swred: new THREE.Color(0xb3261e), slider: new THREE.Color(0xf2f2ee),
+  tan: new THREE.Color(0xd6b98c), bBrown: new THREE.Color(0x7a4a21), bBlack: new THREE.Color(0x1c1c20),
+  bOrange: new THREE.Color(0xe07b1a), bGold: new THREE.Color(0xc9a227),
 };
+// The generator (protosnap_models_gen.py) lays the resistor and the switch out with these numbers; test_protosnap_models holds the two in step.
+const RES_AXIS_Z = 1.55, RES_BODY_HALF = 3.15, SW_SLIDER_TOP_Z = 6.05;
+const RES_BANDS = [-2.0, -0.9, 0.2, 2.4];
+const RES_BAND_KEYS = ['bBrown', 'bBlack', 'bOrange', 'bGold'];      // 10k, 5%: a generic resistor, not read from the value
 const STL = { 14: 'generic_dip14', 16: 'generic_dip16', 20: 'generic_dip20', 40: 'generic_dip40' };
 
 function vertexMaterial(ghost) {
@@ -54,6 +61,9 @@ export function createPartFactory(assets = '/assets/') {
     if (spec.kind === 'osc' && n === 4) return { name: 'oscillator_half_can', kind: 'osc' };
     if (spec.kind === 'header' && n === 6 && xs.length === 1) return { name: 'header_1x6', kind: 'hdr' };
     if (spec.kind === 'disc' && n === 2 && Math.abs(Math.abs(spec.pads[1].x - spec.pads[0].x) - 5) < 0.01) return { name: 'disc_cap', kind: 'cap' };
+    if (spec.kind === 'disc' && n === 2 && Math.abs(Math.abs(spec.pads[1].x - spec.pads[0].x) - 2.5) < 0.01 && spec.pads[0].y === spec.pads[1].y) return { name: 'disc_cap_p2_5', kind: 'cap' };
+    if (spec.kind === 'dipsw' && n === 16 && xs.length === 2) return { name: 'dip_switch8', kind: 'dipsw' };
+    if (spec.kind === 'axial' && n === 2 && spec.pads[0].y === spec.pads[1].y && Math.abs(Math.abs(spec.pads[1].x - spec.pads[0].x) - 10.16) < 0.01) return { name: 'resistor_axial_p10', kind: 'res' };
     return null;
   };
 
@@ -63,7 +73,7 @@ export function createPartFactory(assets = '/assets/') {
     const g = src.clone();
     const p = g.attributes.position, col = new Float32Array(p.count * 3), mt = new Float32Array(p.count);
     g.computeBoundingBox();
-    const bb = g.boundingBox;
+    const bb = g.boundingBox, used = new Set(), c0 = (bb.min.x + bb.max.x) / 2;
     for (let f = 0; f < p.count; f += 3) {
       const cx = (p.getX(f) + p.getX(f + 1) + p.getX(f + 2)) / 3, cz = (p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2)) / 3;
       let k = 'pin';
@@ -71,7 +81,14 @@ export function createPartFactory(assets = '/assets/') {
       else if (kind === 'hdr') k = cz > -0.01 && cz < 2.6 ? 'blk' : 'gold';
       else if (kind === 'osc') k = cz > 0.3 ? 'can' : 'pin';
       else if (kind === 'cap') k = cz > 2.2 ? 'disc' : 'pin';
-      for (let j = 0; j < 3; j++) { MAT[k].toArray(col, (f + j) * 3); mt[f + j] = k === 'blk' || k === 'disc' ? 0 : 1; }
+      else if (kind === 'dipsw') k = cz < 0.99 ? 'pin' : cz > SW_SLIDER_TOP_Z ? 'slider' : 'swred';
+      else if (kind === 'res') {
+        const dx = cx - c0;
+        if (Math.abs(dx) > RES_BODY_HALF + 0.05 || cz < RES_AXIS_Z - 1.4) k = 'pin';
+        else { k = 'tan'; RES_BANDS.forEach((off, i) => { if (Math.abs(dx - off) < 0.3) k = RES_BAND_KEYS[i]; }); }
+      }
+      used.add(k);
+      for (let j = 0; j < 3; j++) { MAT[k].toArray(col, (f + j) * 3); mt[f + j] = ['blk', 'disc', 'swred', 'slider', 'tan', 'bBrown', 'bBlack', 'bOrange', 'bGold'].includes(k) ? 0 : 1; }
     }
     const out = new Float32Array(p.count * 3);
     for (let f = 0; f < p.count; f += 3) {
@@ -94,7 +111,7 @@ export function createPartFactory(assets = '/assets/') {
     g2.setAttribute('metal', new THREE.BufferAttribute(mt2, 1));
     g2.computeVertexNormals();
     g2.computeBoundingBox();
-    return { geometry: g2, bb };
+    return { geometry: g2, bb, colours: [...used].map(k => MAT[k].getHexString()) };
   }
 
   function label(text, kind, spec, bb, ghost) {
@@ -142,7 +159,8 @@ export function createPartFactory(assets = '/assets/') {
       group.userData = { ref, kind: spec.kind };
       const use = stlFor(spec);
       if (use) {
-        const { geometry, bb } = colourAndMove(await loadStl(use.name), use.kind);
+        const { geometry, bb, colours } = colourAndMove(await loadStl(use.name), use.kind);
+        group.userData.model = use.name; group.userData.colours = colours; group.userData.geometry = geometry;
         const mesh = new THREE.Mesh(geometry, vertexMaterial(ghost));
         mesh.castShadow = !ghost; mesh.receiveShadow = !ghost;
         group.add(mesh);
@@ -152,6 +170,7 @@ export function createPartFactory(assets = '/assets/') {
           group.add(lab);
         }
       } else {
+        group.userData.model = 'procedural';
         group.add(proceduralBody(spec, value || ref, ghost));
       }
       group.traverse(o => { if (o.isMesh) o.userData.ref = ref; });

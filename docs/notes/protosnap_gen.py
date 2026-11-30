@@ -149,7 +149,7 @@ def board_json(repo=REPO):
 from kicad_netlist import tokenize, parse, children, child  # noqa: E402
 
 RAILS = ("+5V", "GND", "+12V", "-12V", "+3.3V")
-_HEIGHT = {"dip": 4.6, "header": 2.5, "disc": 6.0, "radial": 9.0, "axial": 2.5, "osc": 5.0, "box": 5.0}
+_HEIGHT = {"dip": 4.6, "header": 2.5, "disc": 6.0, "radial": 9.0, "axial": 2.5, "osc": 5.0, "dipsw": 6.0, "box": 5.0}
 
 
 def _kind(name):
@@ -158,6 +158,8 @@ def _kind(name):
         return "osc"
     if n.startswith("DIP-") or n.startswith("SMDIP-"):
         return "dip"
+    if n.startswith("SW_DIP"):
+        return "dipsw"
     if n.startswith(("PinHeader", "PinSocket")):
         return "header"
     if n.startswith("C_Disc"):
@@ -363,7 +365,7 @@ FIXTURE = os.path.join(REPO, "protosnap", "test", "fixtures", "project.json")
 def write_fixture(path=FIXTURE):
     """The committed fixture the JS and e2e tests run on (no KiCad needed): the serial card."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    proj = serial_on_proto(build_project(os.path.join(REPO, "peripherals", "dino_serial")))
+    proj = serial_on_proto(build_project(os.path.join(REPO, "protosnap", "test", "fixtures", "serial_card")))
     with open(path, "w") as f:
         json.dump(proj, f, sort_keys=True, separators=(",", ":"))
     return path

@@ -10,7 +10,7 @@ unwired and what is wrong, before any solder. Design:
 ## Run it
 
     make protosnap                              # serves peripherals/dino_proto_io on http://127.0.0.1:8765/
-    make protosnap PROTOSNAP_GUEST=peripherals/dino_serial  # any KiCad project directory with a schematic
+    make protosnap PROTOSNAP_GUEST=peripherals/dino_proto_io  # any KiCad project directory with a schematic
 
 Draw the guest circuit in `peripherals/dino_proto_io/` (KiCad), or open any other project with **Open...** in the header. Its `PROTO1` symbol is the card's own
 pads: pin number = pad id (`J6.2`), pin name = the card's net on it. Connect the guest chips to
@@ -56,7 +56,7 @@ the page to pick up a changed netlist. The layout is saved next to the project a
 | `src/store.js` | state, undo/redo, saving, loading against a changed netlist |
 | `src/scene.js parts3d.js wires3d.js` | three.js: card, parts, wires |
 | `src/main.js ui.js` | the page |
-| `assets/` | board model, textures, part STLs, shelf thumbnails |
+| `assets/` | board model, textures, part STLs (`docs/notes/protosnap_models_gen.py`), shelf thumbnails (`node tools/render_thumbs.mjs`, from the same part factory) |
 | `vendor/three/` | three.js 0.187.0, the modules used (`VERSION.txt`) |
 | `test/unit/` | `node --test`, DOM-free logic |
 | `test/e2e/` | Playwright against the real page and server |

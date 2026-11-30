@@ -126,7 +126,7 @@ test('Download gives a Markdown sign-off sheet named for the layout and fingerpr
   await page.keyboard.press('y');
   const fp = await page.getByTestId('verify-fingerprint').textContent();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('verify-download').click()]);
-  expect(dl.suggestedFilename()).toBe(`verify-dino_serial-main-${fp}.md`);
+  expect(dl.suggestedFilename()).toBe(`verify-serial_card-main-${fp}.md`);
   const text = (await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'));
   expect(text).toContain('# Build verification');
   expect(text).toContain(fp);

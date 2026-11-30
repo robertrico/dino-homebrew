@@ -11,7 +11,7 @@ import os
 import sys
 import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+from repo_paths import NOTES as HERE  # docs/notes: the generators the tests exercise
 sys.path.insert(0, HERE)
 import proto_card_gen as pc  # noqa: E402
 import protosnap_gen as pl  # noqa: E402
@@ -139,7 +139,8 @@ class TestBoardExport(unittest.TestCase):
         self.assertEqual(a, b)
 
 
-SERIAL_SCH = os.path.join(REPO, "peripherals", "dino_serial", "dino_serial.kicad_sch")
+SERIAL_GUEST = os.path.join(REPO, "protosnap", "test", "fixtures", "serial_card")      # a frozen guest circuit, not a peripheral
+SERIAL_SCH = os.path.join(SERIAL_GUEST, "serial_card.kicad_sch")
 
 
 HAVE_STOCK = os.path.isdir(pc.STOCK_FP)
@@ -187,6 +188,15 @@ class TestFootprintText(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_STOCK, "KiCad's stock footprint libraries")
+class TestKinds(unittest.TestCase):
+    def test_a_dip_switch_is_its_own_kind_so_it_gets_its_own_model(self):
+        self.assertEqual(pl._kind("Button_Switch_THT:SW_DIP_SPSTx08_Slide_9.78x22.5mm_W7.62mm_P2.54mm"), "dipsw")
+        self.assertEqual(pl._kind("Button_Switch_THT:SW_DIP_SPSTx04_Slide_9.78x12.34mm_W7.62mm_P2.54mm"), "dipsw")
+        self.assertEqual(pl._kind("Package_DIP:DIP-16_W7.62mm"), "dip")                      # a chip is still a chip
+        self.assertEqual(pl._kind("Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"), "axial")
+        self.assertIn("dipsw", pl._HEIGHT)
+
+
 class TestFootprintSpecs(unittest.TestCase):
     """Any footprint a guest part uses becomes pads, a courtyard and a kind, read
     from the .kicad_mod files; nothing is a hand-kept table."""
@@ -301,7 +311,7 @@ class TestGuest(unittest.TestCase):
 class TestProject(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.p = pl.build_project(os.path.join(REPO, "peripherals", "dino_serial"), repo=REPO)
+        cls.p = pl.build_project(SERIAL_GUEST, repo=REPO)
 
     def test_has_board_guest_and_footprints(self):
         self.assertEqual(set(self.p), {"board", "guest", "footprints", "name"})
@@ -331,7 +341,7 @@ class TestSerialOnProto(unittest.TestCase):
     built on the proto card (its '138, '245 and '244 are the card's)."""
     @classmethod
     def setUpClass(cls):
-        cls.p = pl.serial_on_proto(pl.build_project(os.path.join(REPO, "peripherals", "dino_serial"), repo=REPO))
+        cls.p = pl.serial_on_proto(pl.build_project(SERIAL_GUEST, repo=REPO))
         cls.g = cls.p["guest"]
         cls.pad_ids = {x["id"] for x in cls.p["board"]["pads"]}
 
@@ -373,7 +383,7 @@ class TestSerialOnProto(unittest.TestCase):
         self.assertIn("/INTR", names)
 
     def test_input_project_is_not_mutated(self):
-        before = pl.build_project(os.path.join(REPO, "peripherals", "dino_serial"), repo=REPO)
+        before = pl.build_project(SERIAL_GUEST, repo=REPO)
         pl.serial_on_proto(before)
         self.assertIsNone(before["guest"]["proto"])
         self.assertIn("U101", {x["ref"] for x in before["guest"]["parts"]})

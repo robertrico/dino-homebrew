@@ -3,7 +3,7 @@ import { test, expect, open, canvasHasContent, state } from './helpers.mjs';
 test('the page boots on the fixture and shows the shelf, the tools and a rendered card', async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle('ProtoSnap');
-  await expect(page.getByTestId('project-name')).toHaveText('dino_serial');
+  await expect(page.getByTestId('project-name')).toHaveText('serial_card');
   const cards = page.locator('[data-act="part"]');
   await expect(cards).toHaveCount(9);
   await expect(page.getByTestId('shelf-count')).toHaveText('0 of 9 placed');

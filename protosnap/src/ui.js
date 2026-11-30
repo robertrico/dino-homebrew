@@ -61,13 +61,15 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 export const fn = name => (name ? name.replace(/~\{([^}]*)\}/g, '~$1') : '');
 const hex = c => `#${WIRE_HEX[c].toString(16).padStart(6, '0')}`;
 
-const THUMBS = { dip40: 'part-dip40.png', dip14: 'part-dip14.png', osc: 'part-osc.png', hdr: 'part-hdr.png', cap: 'part-cap.png' };
+const THUMBS = { dip40: 'part-dip40.png', dip14: 'part-dip14.png', osc: 'part-osc.png', hdr: 'part-hdr.png', cap: 'part-cap.png', dipsw: 'part-dipsw.png', res: 'part-res.png' };
 export function thumbFor(spec) {
   if (!spec) return null;
   if (spec.kind === 'dip') return spec.pads.length >= 28 ? THUMBS.dip40 : THUMBS.dip14;
   if (spec.kind === 'osc') return THUMBS.osc;
   if (spec.kind === 'header') return THUMBS.hdr;
-  if (['disc', 'radial', 'axial'].includes(spec.kind)) return THUMBS.cap;
+  if (spec.kind === 'dipsw') return THUMBS.dipsw;
+  if (spec.kind === 'axial') return THUMBS.res;
+  if (['disc', 'radial'].includes(spec.kind)) return THUMBS.cap;
   return null;
 }
 const pkgLabel = (part, spec) => (spec ? `${spec.kind === 'dip' ? 'DIP' : spec.kind}-${spec.pads.length}` : part.footprint.split(':').pop());
