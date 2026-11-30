@@ -1,0 +1,38 @@
+{
+ "jumpers": [],
+ "layoutName": "two",
+ "name": "dino_proto_serial",
+ "netlistHash": "5f9146a7",
+ "parts": {
+  "J1": {
+   "origin": {
+    "x": 177,
+    "y": 50.44
+   },
+   "rot": 270
+  },
+  "U103": {
+   "origin": {
+    "x": 197.32,
+    "y": 73.3
+   },
+   "rot": 270
+  },
+  "U104": {
+   "origin": {
+    "x": 220.18,
+    "y": 42.82
+   },
+   "rot": 90
+  },
+  "Y1": {
+   "origin": {
+    "x": 237.96,
+    "y": 42.82
+   },
+   "rot": 0
+  }
+ },
+ "version": 1,
+ "wires": []
+}

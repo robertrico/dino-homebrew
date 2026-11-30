@@ -1,0 +1,437 @@
+{
+ "jumpers": [],
+ "layoutName": "two",
+ "name": "dino_proto_serial",
+ "netlistHash": "5f9146a7",
+ "parts": {
+  "J1": {
+   "origin": {
+    "x": 177,
+    "y": 50.44
+   },
+   "rot": 270
+  },
+  "U103": {
+   "origin": {
+    "x": 187.16,
+    "y": 73.3
+   },
+   "rot": 270
+  },
+  "U104": {
+   "origin": {
+    "x": 220.18,
+    "y": 42.82
+   },
+   "rot": 90
+  },
+  "Y1": {
+   "origin": {
+    "x": 237.96,
+    "y": 42.82
+   },
+   "rot": 0
+  }
+ },
+ "version": 1,
+ "wires": [
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w12",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "Q83",
+     "x": 232.88,
+     "y": 73.3
+    },
+    {
+     "face": "front",
+     "holeId": "R83",
+     "x": 232.88,
+     "y": 75.84
+    },
+    {
+     "face": "front",
+     "holeId": "R84",
+     "x": 235.42,
+     "y": 75.84
+    },
+    {
+     "face": "front",
+     "x": 237.96,
+     "y": 75.84
+    },
+    {
+     "face": "front",
+     "holeId": "RB4.85",
+     "x": 237.96,
+     "y": 68.22
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w13",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "Q84",
+     "x": 235.42,
+     "y": 73.3
+    },
+    {
+     "face": "front",
+     "holeId": "R84",
+     "x": 235.42,
+     "y": 75.84
+    },
+    {
+     "face": "front",
+     "x": 237.96,
+     "y": 75.84
+    },
+    {
+     "face": "front",
+     "holeId": "RB4.85",
+     "x": 237.96,
+     "y": 68.22
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w14",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "G76",
+     "x": 215.1,
+     "y": 42.82
+    },
+    {
+     "face": "front",
+     "holeId": "RB2.76",
+     "x": 215.1,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w15",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "G72",
+     "x": 204.94,
+     "y": 42.82
+    },
+    {
+     "face": "front",
+     "holeId": "RB2.72",
+     "x": 204.94,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w16",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "G74",
+     "x": 210.02,
+     "y": 42.82
+    },
+    {
+     "face": "front",
+     "holeId": "RB2.74",
+     "x": 210.02,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w17",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "J73",
+     "x": 207.48,
+     "y": 50.44
+    },
+    {
+     "face": "back",
+     "holeId": "RB2.73",
+     "x": 207.48,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w18",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "J75",
+     "x": 212.56,
+     "y": 50.44
+    },
+    {
+     "face": "back",
+     "holeId": "RB2.75",
+     "x": 212.56,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w19",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "J77",
+     "x": 217.64,
+     "y": 50.44
+    },
+    {
+     "face": "back",
+     "holeId": "I77",
+     "x": 217.64,
+     "y": 47.9
+    },
+    {
+     "face": "back",
+     "x": 202.4,
+     "y": 47.9
+    },
+    {
+     "face": "back",
+     "holeId": "RB2.71",
+     "x": 202.4,
+     "y": 37.74
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w20",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "RB3.78",
+     "x": 220.18,
+     "y": 52.98
+    },
+    {
+     "face": "front",
+     "holeId": "J78",
+     "x": 220.18,
+     "y": 50.44
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w21",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "L65",
+     "x": 187.16,
+     "y": 58.06
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.65",
+     "x": 187.16,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w22",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "L66",
+     "x": 189.7,
+     "y": 58.06
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.66",
+     "x": 189.7,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w23",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "L67",
+     "x": 192.24,
+     "y": 58.06
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.67",
+     "x": 192.24,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w24",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "L68",
+     "x": 194.78,
+     "y": 58.06
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.68",
+     "x": 194.78,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w25",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "L69",
+     "x": 197.32,
+     "y": 58.06
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.69",
+     "x": 197.32,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w29",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "RB3.85",
+     "x": 237.96,
+     "y": 52.98
+    },
+    {
+     "face": "back",
+     "holeId": "G85",
+     "x": 237.96,
+     "y": 42.82
+    }
+   ]
+  },
+  {
+   "color": "yellow",
+   "gauge": 26,
+   "id": "w31",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "E88",
+     "x": 245.58,
+     "y": 35.2
+    },
+    {
+     "face": "back",
+     "holeId": "E87",
+     "x": 243.04,
+     "y": 35.2
+    },
+    {
+     "face": "back",
+     "holeId": "P87",
+     "x": 243.04,
+     "y": 70.76
+    },
+    {
+     "face": "back",
+     "x": 225.26,
+     "y": 70.76
+    },
+    {
+     "face": "back",
+     "holeId": "Q80",
+     "x": 225.26,
+     "y": 73.3
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w32",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "E85",
+     "x": 237.96,
+     "y": 35.2
+    },
+    {
+     "face": "back",
+     "holeId": "G85",
+     "x": 237.96,
+     "y": 42.82
+    }
+   ]
+  },
+  {
+   "color": "black",
+   "gauge": 26,
+   "id": "w33",
+   "points": [
+    {
+     "face": "back",
+     "holeId": "J61",
+     "x": 177,
+     "y": 50.44
+    },
+    {
+     "face": "back",
+     "holeId": "RB2.61",
+     "x": 177,
+     "y": 37.74
+    }
+   ]
+  }
+ ]
+}

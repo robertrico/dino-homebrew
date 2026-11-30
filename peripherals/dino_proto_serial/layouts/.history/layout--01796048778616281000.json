@@ -1,0 +1,75 @@
+{
+ "jumpers": [],
+ "layoutName": "two",
+ "name": "dino_proto_serial",
+ "netlistHash": "5f9146a7",
+ "parts": {
+  "U103": {
+   "origin": {
+    "x": 197.32,
+    "y": 70.76
+   },
+   "rot": 270
+  }
+ },
+ "version": 1,
+ "wires": [
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w1",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "K73",
+     "x": 207.48,
+     "y": 55.52
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.73",
+     "x": 207.48,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w2",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "K72",
+     "x": 204.94,
+     "y": 55.52
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.72",
+     "x": 204.94,
+     "y": 52.98
+    }
+   ]
+  },
+  {
+   "color": "red",
+   "gauge": 26,
+   "id": "w3",
+   "points": [
+    {
+     "face": "front",
+     "holeId": "K71",
+     "x": 202.4,
+     "y": 55.52
+    },
+    {
+     "face": "front",
+     "holeId": "RB3.71",
+     "x": 202.4,
+     "y": 52.98
+    }
+   ]
+  }
+ ]
+}
