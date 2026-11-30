@@ -190,18 +190,38 @@ def _fp_rect(name, layer, x0, y0, x1, y1, w):
             f'\t\t(fill no)\n\t\t(layer "{layer}")\n\t\t(uuid "{uid(name, layer, x0, y0)}")\n\t)\n')
 
 
+FINGER_W = 1.6
+FINGER_TOP = 10.5          # the fingers' top, above the card edge (pads 10 long, centred 5.5 up)
+MASK_PAST_EDGE = 0.5       # the finger mask window runs this far past the card edge: open TO the edge
+
+
 def fingers_footprint():
     """25 fingers a side, 0.1in pitch, 1.6mm wide x 10mm long, board edge
     along the bottom of the pads (y = 0 is the card edge, drawn by the card).
     Pin 1 front-left; pin 26 sits behind it on B.Cu. Chamfer and finger
-    length follow the socket (OPEN 2)."""
+    length follow the socket (OPEN 2).
+
+    Solder mask: one filled opening a side over all 25 fingers, from the
+    fingers' top down past the card edge. A pad's own opening leaves a rib
+    of mask between fingers and a strip under them; in a socket those drag
+    on the contacts and chip at the bevel (PCBWay's engineering question on
+    the proto card's rev 0.3 order, 2026-11-30). The opening does not reach
+    above the fingers: the tracks leaving them stay covered. One window
+    over fifty nets is a "solder mask bridge" to DRC, so the footprint
+    carries allow_soldermask_bridges."""
     name = FP_FINGERS
     w = 25 * PITCH
-    out = _fp_head(name, "DINO bus card fingers, 2x25, 0.1in pitch. Front 1-25, back 26-50.", "smd")
+    out = _fp_head(name, "DINO bus card fingers, 2x25, 0.1in pitch. Front 1-25, back 26-50.",
+                   "smd allow_soldermask_bridges")
     out += _fp_rect(name, "F.CrtYd", -w / 2 - 0.5, -11.5, w / 2 + 0.5, 0.5, 0.05)
     out += _fp_rect(name, "F.Fab", -w / 2, -11, w / 2, 0, 0.1)
     # no Edge.Cuts here (2026-11-01): the card's outline owns the edge; a
     # 103.5 mm line at the tab bottom stood on no real card (PROTO_CARD.md 6)
+    half = w / 2 - PITCH / 2 + FINGER_W / 2          # the outer fingers' outer edges
+    for lay in ("F.Mask", "B.Mask"):
+        out += (f"\t(fp_rect\n\t\t(start {-half:g} {-FINGER_TOP:g})\n\t\t(end {half:g} {MASK_PAST_EDGE:g})\n"
+                "\t\t(stroke\n\t\t\t(width 0)\n\t\t\t(type solid)\n\t\t)\n"
+                f'\t\t(fill yes)\n\t\t(layer "{lay}")\n\t\t(uuid "{uid(name, "mask", lay)}")\n\t)\n')
     for pin in range(1, 51):
         col = (pin - 1) % 25
         x = -w / 2 + PITCH / 2 + col * PITCH

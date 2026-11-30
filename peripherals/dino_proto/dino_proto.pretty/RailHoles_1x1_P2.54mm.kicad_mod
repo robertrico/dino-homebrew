@@ -1,0 +1,61 @@
+(footprint "RailHoles_1x1_P2.54mm"
+	(version 20260206)
+	(generator "proto_card_gen.py")
+	(layer "F.Cu")
+	(descr "1 square plated holes on 0.1in, all pad 1: a rail row.")
+	(tags "DINO proto card")
+	(property "Reference" "REF**"
+		(at 0 -3 0)
+		(layer "F.SilkS")
+		(uuid "e4107f80-e203-57bf-a69c-7cfa939b6dc1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "RailHoles_1x1_P2.54mm"
+		(at 0 3 0)
+		(layer "F.Fab")
+		(uuid "1d76ae19-66e3-5dba-b362-5fb1059fa696")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1 -1)
+		(end 1 1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b4174988-494a-542b-945b-a457ab46b0b0")
+	)
+	(fp_rect
+		(start -0.95 -0.95)
+		(end 0.95 0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "b3339af7-098b-57f2-9fa3-05d4fe255c27")
+	)
+	(pad "1" thru_hole rect
+		(at 0.000 0.000)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "90eb2f65-dff1-56cc-87cb-89e378685924")
+	)
+	(embedded_fonts no)
+)

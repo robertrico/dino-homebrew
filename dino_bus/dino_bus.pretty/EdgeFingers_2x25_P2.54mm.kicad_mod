@@ -26,7 +26,7 @@
 			)
 		)
 	)
-	(attr smd)
+	(attr smd allow_soldermask_bridges)
 	(fp_rect
 		(start -32.25 -11.5)
 		(end 32.25 0.5)
@@ -48,6 +48,28 @@
 		(fill no)
 		(layer "F.Fab")
 		(uuid "2f95d3f3-2db9-5684-a0e4-09f6826e1a33")
+	)
+	(fp_rect
+		(start -31.28 -10.5)
+		(end 31.28 0.5)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "8364bf72-89e1-59b7-8fd3-1ca3be91f1b7")
+	)
+	(fp_rect
+		(start -31.28 -10.5)
+		(end 31.28 0.5)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "B.Mask")
+		(uuid "37d68285-a06c-5ec0-8c0f-8a18fe986355")
 	)
 	(pad "1" smd rect
 		(at -30.480 -5.5)

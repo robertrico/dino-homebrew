@@ -49,16 +49,35 @@
 		(layer "F.Fab")
 		(uuid "a54ce81e-9290-583a-8940-7cd24d6898e8")
 	)
-	(fp_rect
+	(fp_line
 		(start -1.33 -3.87)
+		(end -1.33 1.27)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1f828030-4590-58e4-a097-02d063ae85f4")
+	)
+	(fp_line
+		(start -1.33 1.27)
 		(end 62.29 1.27)
 		(stroke
 			(width 0.12)
 			(type solid)
 		)
-		(fill no)
 		(layer "F.SilkS")
-		(uuid "6e4a76c0-52eb-5354-b471-75b4a11ce4c4")
+		(uuid "bfaf8851-ed63-5bf6-9a17-03e495b6e395")
+	)
+	(fp_line
+		(start 62.29 1.27)
+		(end 62.29 -3.87)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "236d05bc-c5ea-5f69-a7c5-ba9a846dd9a1")
 	)
 	(pad "1" thru_hole rect
 		(at 0.000 0.000)
