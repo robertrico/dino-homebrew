@@ -15,22 +15,25 @@ over a 16550 serial card, and SCELBAL BASIC running on it.
 <tr>
 <td><b>The prototype</b> (2026-09-10). Every module on breadboards, wired
 by hand, running at 1.024 MHz.</td>
-<td><b>Rev 1.0</b> (2026-10-29). The same netlist on one 4-layer board,
-299 x 270 mm, eight card slots. Through fab review.</td>
+<td><b>Rev 1.0</b> (3D view, 2026-10-29). The same netlist on one 4-layer
+board, 299 x 270 mm, eight card slots. Built and running (see Status).</td>
 </tr>
 </table>
 
-## Status, 2026-10-29
+## Status, 2026-11-30
 
-**The breadboard machine is complete.** It runs at 1.024 MHz off its own
-crystal, executes from ROM and RAM, takes interrupts, and talks over serial.
+**The machine is complete.** It runs at 1.024 MHz off its own crystal,
+executes from ROM and RAM, takes interrupts, and talks over serial. The
+figures below were measured on the breadboard machine, which no longer
+exists: its chips are on the Rev 1.0 board.
 
 - **174-instruction ISA.** `PROG_isa` passes 147 subtests; `PROG_isasoak`
   ran 50 consecutive passes (470,400 subtest executions) clean.
 - **Stack, CALL/RET, execute-from-RAM.** All 32K of RAM (0x8000-0xFFFF)
   holds data and fetches instructions.
 - **Memory-mapped I/O.** A 16K I/O window with eight 2K card slots: a DIP
-  switch card and a PC16550D serial card at 9600 8N1.
+  switch card and a PC16550D serial card at 9600 8N1. Both are being redrawn
+  on the DINO Proto slot card (`peripherals/`).
 - **ROM monitor.** `D`ump, `W`rite, `O`ut, `L`oad hex, `G`o (a CALL, so a
   RET comes back to the prompt).
 - **Interrupts.** One vector, `0x9090` in RAM; the interrupt monitor takes
@@ -40,17 +43,24 @@ crystal, executes from ROM and RAM, takes interrupts, and talks over serial.
 - **SCELBAL BASIC** (the 1974 8008 BASIC), machine-translated into DINO
   assembly, runs out of ROM: `PRINT 2/3` gives ` 0.6666667`.
 
-**Rev 1.0, the PCB.** Five boards ordered from PCBWay (2026-10-30).
-4 layers (GND and +5V planes inside), KiCad DRC 0 unconnected / 0 errors,
-schematic parity 0. Routed by Freerouting 2.5.0. Added for bring-up: a clock
-select header (1.024 MHz, 512k, 256k, 128k, or a debounced single-step
-button), a 16-signal logic analyzer header, 15 scope ground loops, and
-unpopulated cap pads on the clock nets. Power is an ATX supply into the
-24-pin header.
+**Rev 1.0, the PCB.** Five boards ordered from PCBWay (2026-10-30), in
+hand 2026-11-14. 4 layers (GND and +5V planes inside), KiCad DRC 0
+unconnected / 0 errors, schematic parity 0. Routed by Freerouting 2.5.0.
+Added for bring-up: a clock select header (1.024 MHz, 512k, 256k, 128k, or a
+debounced single-step button), a 16-signal logic analyzer header, 15 scope
+ground loops, and unpopulated cap pads on the clock nets. Power is an ATX
+supply into the 24-pin header. Board 1 is fully populated (2026-11-26):
+`PROG_probe` reads `0x39`, `PROG_isa` `0xB4` and `PROG_isasoak` `0x00` on 10
+of 10 runs, no cards, 1.024 MHz. With the serial card connected to a slot,
+`PROG_basic` gives the monitor prompt and `G 0A00` runs SCELBAL on the PCB.
 
-**Next:** bring Rev 1.0 up, move the serial card onto an edge card, then
-CompactFlash and a floppy card. DINO will not get DMA; that goes to the
-next machine.
+**Open:** a received serial byte sometimes read wrong on the breadboard
+card; a 74LS244 added at the UART stopped it on the bench, cause not proven
+(counts and scope captures in CLAUDE.md under OPEN). Unmeasured on the PCB:
+ground offsets and the T0 gate's margin.
+
+**Next:** the serial card rebuilt on the Proto card, then CompactFlash and a
+floppy card. DINO will not get DMA; that goes to the next machine.
 
 ---
 
@@ -90,7 +100,7 @@ the clock can stop.
 **HALT is `0xFF`**, so an erased EEPROM halts instead of running wild.
 
 **Adding an instruction costs a three-ROM burn.** Image CRCs are pinned as
-literals in `test_microcode_gen.py`, so a reburn is always deliberate.
+literals in `tests/system/test_microcode_gen.py`, so a reburn is always deliberate.
 
 ---
 
@@ -164,17 +174,27 @@ Each of these exists because something went wrong first:
 dino_v0_0_2/     KiCad project: the mainboard schematics and the Rev 1.0 PCB
 dino_bus/        card-edge connector symbol and socket footprint
 peripherals/     every peripheral card's KiCad project, one folder each:
-                   dino_proto (the prototype card), dino_proto_interface (its library for guest
-                   designs) and the designs drawn on it: dino_proto_io (card 0, the DIP switch
-                   card) and dino_proto_serial (card 1, the serial card)
+                   dino_proto            the DINO Proto slot card (perfboard, rev 0.3)
+                   dino_proto_interface  the DINO_PROTO symbol/footprint library for designs on it
+                   dino_proto_io         card 0, the DIP switch card, drawn on the Proto card
+                   dino_proto_serial     card 1, the serial card being rebuilt on it
+                                         (dino_cf, CompactFlash, sits inside it)
+protosnap/       ProtoSnap, a 3D layout tool for designs on the Proto card
 asm/             program sources (.asm); asm/ram/ loads over serial
 roms/            the burned images, CRCs and expected outputs (roms/README.md)
+netsim/          the netsim twin: Verilog models, testbench and generated netlist
+fpga/            the FPGA twin: generators/, cards/, tests/ (fpga/README.md)
+case/            the case, generated from the PCB
 docs/notes/      generators and tools, and the design notes
-tests/           host tests: system/ (the machine), kicad/ (the KiCad tooling); the rest of the
-                 host tests sit beside what they test (peripherals/<card>/tests, fpga/tests, ...)
+tests/           host tests: system/ (the machine), kicad/ (the KiCad tooling)
 docs/captures/   scope, logic analyzer and PCB review captures
 datasheets/      74-series and memory parts
 ```
+
+The rest of the host tests sit beside what they test: `peripherals/<card>/tests`,
+`dino_bus/tests`, `fpga/tests`, `netsim/tests`, `case/tests`,
+`protosnap/test/python`. `pytest.ini` at the root puts `docs/notes` and the
+other generator directories on the import path.
 
 | Script (`docs/notes/`) | Emits |
 |---|---|
@@ -186,15 +206,35 @@ datasheets/      74-series and memory parts
 | `roms_readme_gen.py` | `roms/README.md` — the inventory read at the burner |
 | `layout_gen.py` | breadboard placement, slot maps, wiring guides |
 | `bus_gen.py` | the card-edge pinout, symbol and footprint |
-| `netsim_gen.py` | the twin: the Rev 1.0 netlist as gate-level Verilog (`netsim/`) |
-| `netsim_suite.py` | every runnable image on the twin against the oracle (`make twin`) |
+| `netsim_gen.py` | the netsim twin: the Rev 1.0 netlist as gate-level Verilog (`netsim/`) |
+| `netsim_run.py`, `netsim_suite.py` | one image, or every runnable image, on the twin against the oracle (`make twin`) |
+| `proto_card_gen.py` | the Proto card project; `--interface` rewrites `peripherals/dino_proto_interface/` |
+| `protosnap_gen.py`, `protosnap_models_gen.py` | ProtoSnap's project data and server (`make protosnap`); generic part STLs |
+| `case_gen.py`, `case_render.py` | the case from the Rev 1.0 PCB (`make case`, `make case-render`) |
+| `repo_paths.py` | where each generator finds the repo's folders |
+
+| Script (`fpga/generators/`) | Emits |
+|---|---|
+| `fpga_twin_gen.py` | the FPGA twin engine and the card API |
+| `fpga_core_gen.py` | the mainboard as `dino_core`, slots J1-J8 |
+| `fpga_card_gen.py` | one KiCad card as one card module |
+| `fpga_cards.py` | the card registry: source, window, oracle |
+| `fpga_slots_gen.py` | `SLOTS`, the slot table, into `dino_system` |
+| `fpga_proto_top.py` | the Proto card's netlist merged with a guest design |
+| `fpga_twin_suite.py` | every image on the FPGA twin against the oracle (`make fpga-twin`) |
 
 ```bash
-make test               # host tests
+make test               # every host test (pytest at the root)
+make test-system        # also: test-kicad, test-peripherals, test-fpga
 make expected           # every coverage image's expected output
 make assemble-<name>    # asm/<name>.asm -> roms/PROG_<name>.bin
 make load-<name>        # asm/ram/<name>.asm over serial into RAM
 make monitor            # minicom on the serial card
+make twin               # netsim twin, every ROM-only image vs the oracle
+make fpga-twin          # FPGA twin with its slot table, every image vs the oracle
+make protosnap          # ProtoSnap on http://127.0.0.1:8765/ (see protosnap/README.md)
+make protosnap-test     # its pytest, node unit tests and Playwright e2e
+make case               # the case (needs the build123d venv, see the Makefile)
 ```
 
 Burning is done by hand on a TL866; the tools verify, they never program.
@@ -208,15 +248,40 @@ time, then one integration block at a time, shedding wires as each block
 was proven. Retired 2026-08-24. `tests/dino_bringup/` stays for its ROM
 burn targets.
 
-**The FPGA twin** generated VHDL from an earlier netlist. It was perfect
-logic, so it could not see the faults that mattered, which were build,
-analog and glitch faults. Retired 2026-08-24 and deleted 2026-10-30. The
-only twin now is `netsim/`: the Rev 1.0 netlist exactly as drawn, chip by
-chip and pin by pin, simulated in Icarus with typical delays. `make twin`
-runs every image that needs no card (43 of them, `isa` and `isasoak`
-included) and all match the oracle. The breadboard had a fetch glitch that the T0 write
-gate fixed; unmeasured on the PCB; the twin is logically identical, gate
-included.
+**The VHDL FPGA twin** generated VHDL from an earlier netlist. It was
+perfect logic, so it could not see the faults that mattered, which were
+build, analog and glitch faults. Retired 2026-08-24 and deleted 2026-10-30.
+
+---
+
+## The twins
+
+The machine has three: the breadboard (gone), `netsim/` and a net-new FPGA
+twin, both generated from the Rev 1.0 netlists.
+
+**netsim** is the TTL exactly as drawn, chip by chip and pin by pin,
+simulated in Icarus with typical delays. `make twin` runs every image that
+needs no card: 43 images x 3 power-up seeds, 129/129 match the oracle
+(2026-10-30), `isa` and `isasoak` included. The breadboard had a fetch glitch
+that the T0 write gate fixed; unmeasured on the PCB; the twin is logically
+identical, gate included.
+
+**The FPGA twin** (`fpga/`, `fpga/README.md`) is the mainboard and its cards
+as synthesizable Verilog, one instance per chip, zero-delay: logic, not
+timing. It runs in Verilator and on an ECP5-5G Versa. The default slot table
+seats J1 `dino_proto_io`, J2 `dino_proto_serial` and J3 `deadbeef_card` (RTL).
+`make fpga-twin` runs every oracled image, then the serial and interrupt
+images with a host-side serial line. On 2026-10-30, 44 images x 3 seeds,
+132/132 matched the oracle (CLAUDE.md; that count predates the move to the
+Proto-card cards).
+
+## ProtoSnap
+
+`protosnap/` is a 3D layout tool for designs drawn on the Proto card: a
+shelf of the circuit's parts, a ratsnest, a wire pen that routes along
+rows and columns, a Verify report with the solder order and cut list, and
+wire name tags. `make protosnap` serves `peripherals/dino_proto_io` by
+default; `make protosnap PROTOSNAP_GUEST=<kicad project dir>` serves another.
 
 ---
 
