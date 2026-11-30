@@ -61,6 +61,22 @@ CARDS = {
         'outputs': {},
         'oracle': _dip,
     },
+    # the serial card drawn on the Proto card (peripherals/dino_proto_serial): the 16550, the '06 and the can
+    # behind the card's own '244s/'138/'245. Shunts, from the guest's pads: JP1 column 1 (pins 3-4: O1 to
+    # ~{CARD_SEL}) puts the card at slot 1 = 0x4800; JP3 1-2 links SEL to EN, so the '245 is on the bus
+    # inside the window; JP2 stays open because the guest drives DIR from the 16550's DDIS (U103.23 -> JP2.2).
+    # The FTDI header J1 (J1_g after the merge, its own ref here): pin 3 is SIN, pin 4 is the 16550's SOUT.
+    'dino_proto_serial': {
+        'kind': 'kicad', 'sch': 'peripherals/dino_proto_serial/dino_proto_serial.kicad_sch', 'window': 1,
+        'host': 'peripherals/dino_proto/dino_proto.kicad_sch',
+        'shunts': [('JP1', '3', '4'), ('JP3', '1', '2')],
+        'io_in': [('J1', '3', 'io_SIN')],
+        'io_out': [('J1', '4', 'io_SOUT')],
+        'bind': {'io_SIN_xo': 'sin', 'io_SIN_xe': "1'b1"},
+        'outputs': {'sout': 'io_SOUT'},
+        # the UART is temporal; the oracle models it itself (simulate serial=)
+        'oracle': None,
+    },
     'proto_card': {
         'kind': 'rtl', 'src': 'fpga/cards/proto_card.v', 'window': 3,
         'io_in': [], 'io_out': [], 'bind': {}, 'outputs': {},

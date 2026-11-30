@@ -16,6 +16,12 @@ plugs into any slot; the slot is a position, not an address: the card's own
         J1  dino_io         card 0, DIP switch   0x4000   (KiCad)
         J3  deadbeef_card   card 2, DE AD BE EF  0x5000   (RTL)
 
+`--slots` seats another table for one run, e.g. the serial design drawn on the
+Proto card in J2 (window 1, 0x4800; not in the default table):
+
+    python3 fpga/generators/fpga_twin_suite.py --serial \
+        --slots J1=dino_io,J2=dino_proto_serial,J3=deadbeef_card
+
 ## The card API
 
 Every card, generated from KiCad or written by hand, is a module whose port
@@ -92,14 +98,25 @@ with the machine on a PCB each peripheral is checked on its own, and the slot ta
 
 ## The serial line to the host
 
-No serial card is seated since 2026-11-30 (the old card was retired; it is in
-git history), so `sout` idles high and `sin` goes nowhere. The wiring that
-carried it stays: `versa_top.v` synchronizes `uart_rx` into `sin` and drives
-`uart_tx` from `sout` (Versa B12 / B19, 9600 8N1, `versa.lpf`), and
-`sim/twin_tb.cpp` can still send `+SIN=<text>` and decode `sout`. A serial
-design on the proto host binds to them when it exists. The behavioural
-`f_16550` in `ttl_fpga.v` (a UART whose XIN is a 3.6864 MHz phase accumulator on
-`clk_sys`) is kept for it.
+The serial card is `dino_proto_serial` (`peripherals/dino_proto_serial`, a 16550,
+a 7406N and a 3.6864 MHz can drawn on the Proto card), seated with
+`--slots ...J2=dino_proto_serial`. Its registry entry fits the Proto card's
+shunts the guest's pads call for: JP1 column 1 (slot 1), JP3 1-2 (the '245 on the
+bus inside the window); JP2 open, the 16550's DDIS drives DIR. The FTDI header
+(`io_in` J1 pin 3 = SIN, `io_out` J1 pin 4 = SOUT) binds to `dino_system`'s
+`sin`/`sout`. With no serial card seated `sout` idles high and `sin` goes nowhere.
+`versa_top.v` synchronizes `uart_rx` into `sin` and drives `uart_tx` from
+`sout` (Versa B12 / B19, 9600 8N1, `versa.lpf`); `sim/twin_tb.cpp` sends
+`+SIN=<text>` at 9600 8N1 (`\r` a CR, `~` two seconds of idle line) and prints
+every byte it decodes on `sout` as `SOUT <hex>`. The behavioural `f_16550` in
+`ttl_fpga.v` (a UART whose XIN is a 3.6864 MHz phase accumulator on `clk_sys`)
+is the chip.
+
+`fpga_twin_suite.py --serial` runs `SERIAL_RUNS` (the serial and interrupt
+images, the monitor and BASIC) with a host-side line and judges end (HALT or
+TIMEOUT), OB, SOUT and contention. Expected values are the oracle's
+(`progrom_gen.simulate(serial_in=...)`, a scripted test double) where it
+scores the image, else the image's own header; the row says which.
 
 ## Commands
 
