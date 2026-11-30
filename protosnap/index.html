@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProtoSnap</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="ps" id="app">
+  <header class="bar" data-testid="header">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="3" fill="#1f6b3f"/><g fill="#e8ba46"><circle cx="5.5" cy="5.5" r="1.4"/><circle cx="12.5" cy="5.5" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="12.5" cy="12.5" r="1.4"/></g></svg>
+    <span class="brand">ProtoSnap</span><span class="sep"></span>
+    <span class="muted lbl-design">Design</span> <b id="project-name" class="project" data-testid="project-name"></b>
+    <div class="lay dsg">
+      <button id="design-open" class="btn" data-testid="design-open" title="Open a KiCad project (.kicad_pro) from a file dialog">Open&hellip;</button>
+      <button id="design-new-btn" class="btn" data-testid="design-new-btn" aria-haspopup="true" aria-expanded="false" title="Start a new KiCad design with the card's pads in it">New&hellip;</button>
+      <button id="design-reload" class="icon" data-testid="design-reload" aria-label="Read the KiCad design again" title="Read the KiCad design again (after you change it in KiCad)">&#8635;</button>
+      <div id="design-menu" class="menu" data-testid="design-menu" hidden></div></div>
+    <span class="muted model">DINO Proto DP-1-0</span>
+    <div class="group">
+      <button id="save" class="btn" data-testid="save">Save</button>
+      <button id="undo" class="icon" aria-label="Undo" title="Undo  Cmd+Z" data-testid="undo">&#8630;</button>
+      <button id="redo" class="icon" aria-label="Redo" title="Redo  Shift+Cmd+Z" data-testid="redo">&#8631;</button>
+      <span id="save-status" class="muted" data-testid="save-status"></span>
+    </div>
+    <div class="lay">
+      <button id="layout-btn" class="btn" data-testid="layout-btn" aria-haspopup="true" aria-expanded="false" title="Layouts: save, start fresh, swap  Q = back to the last one"><span class="muted">Layout</span> <b id="layout-name"></b> &#9662;</button>
+      <div id="layout-menu" class="menu" data-testid="layout-menu" hidden></div>
+    </div>
+    <span class="grow"></span>
+    <button id="verify-btn" class="btn" data-testid="verify-btn" title="Verify the layout before you solder  Y">Verify <span id="verify-badge" class="vb" data-testid="verify-badge"></span></button>
+    <button id="toggle-ratsnest" class="btn" aria-pressed="true" data-testid="toggle-ratsnest" title="Show or hide the ratsnest  N">Ratsnest <span class="key">N</span></button>
+    <button id="toggle-see" class="btn" aria-pressed="true" data-testid="toggle-see" title="See wires on the far side through the card  T">See-through <span class="key">T</span></button>
+    <span class="sep"></span>
+    <div class="seg" role="group" aria-label="Camera preset">
+      <button data-cam="top" data-testid="cam-top">Top <span class="key">1</span></button>
+      <button data-cam="angled" data-testid="cam-angled">Angled <span class="key">2</span></button>
+      <button data-cam="close" data-testid="cam-close">Close-up <span class="key">3</span></button>
+    </div>
+    <div class="zoom">
+      <button id="zoom-out" aria-label="Zoom out" title="Zoom out (hold to keep going)" data-testid="zoom-out">&minus;</button>
+      <button id="zoom" class="mono" data-testid="zoom" title="Click to reset the view" aria-label="Zoom level; click to reset the view">100%</button>
+      <button id="zoom-in" aria-label="Zoom in" title="Zoom in (hold to keep going)" data-testid="zoom-in">+</button>
+    </div>
+  </header>
+  <div class="cols">
+    <aside id="shelf" class="panel shelf" aria-label="Shelf" data-testid="shelf"></aside>
+    <section class="viewport" aria-label="3D viewport">
+      <div class="stage" id="stage">
+        <canvas id="gl" data-testid="canvas"></canvas>
+        <div id="banner" class="banner" hidden data-testid="banner"></div>
+        <div id="toast" class="toast" role="status" data-testid="toast"></div>
+        <div id="tip" class="tip" hidden></div>
+        <div class="chips"><div id="mode-chip" class="chip" data-testid="mode-chip"></div><div id="pen-chip" class="chip pen-chip" data-testid="pen-chip"></div></div>
+        <div class="selbar" id="selbar" data-testid="selbar" hidden></div>
+        <div id="cursor-chip" class="cchip" hidden></div>
+        <div class="flip seg" role="group" aria-label="Card face">
+          <button id="face-front" data-face="front" aria-pressed="true" data-testid="face-front">Front</button>
+          <button id="face-back" data-face="back" aria-pressed="false" data-testid="face-back">Back</button>
+        </div>
+      </div>
+      <div class="readout mono" id="readout" data-testid="readout"></div>
+    </section>
+    <aside id="tools" class="panel tools" aria-label="Tools" data-testid="tools"></aside>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+  <div id="verify-panel" class="vp" hidden role="dialog" aria-modal="true" aria-label="Build verification" data-testid="verify-panel">
+    <div class="vcard"><div id="verify-body"></div></div>
+  </div>
+</body>
+</html>

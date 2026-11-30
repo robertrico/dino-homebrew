@@ -1,0 +1,51 @@
+# ProtoSnap: unit and end-to-end tests on every push and pull request that touches it.
+# The e2e job serves the committed fixture (protosnap/test/fixtures/project.json) with the
+# Python standard library, so it needs neither KiCad nor the author's machine.
+name: protosnap
+
+on:
+  push:
+    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/test_protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
+  pull_request:
+    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/test_protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: protosnap/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python tests (the KiCad ones skip themselves)
+        run: |
+          pip install pytest
+          python -m pytest -q -p no:warnings docs/notes/test_protosnap.py docs/notes/test_protosnap_models.py
+      - name: Unit tests
+        working-directory: protosnap
+        run: |
+          npm ci --no-audit --no-fund
+          node --test "test/unit/*.test.mjs"
+      - name: End-to-end tests
+        working-directory: protosnap
+        env:
+          CI: '1'
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Keep the reports when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: protosnap-test-results
+          path: |
+            protosnap/test-results
+            protosnap/playwright-report
+          retention-days: 7

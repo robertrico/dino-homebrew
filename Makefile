@@ -198,6 +198,30 @@ case-render:
 case-test:
 	$(CAD_PY) -m pytest -q -p no:warnings docs/notes/test_case_gen.py
 
+# ---- ProtoSnap ---------------------------------------------------------
+# The 3D layout tool for the DINO Proto card (docs/superpowers/specs/2026-11-29-
+# proto-layout-design.md). The page is protosnap/; docs/notes/protosnap_gen.py
+# builds its project from a KiCad guest project and serves it on localhost.
+#     make protosnap                    serve peripherals/dino_proto_io on :8765
+#     make protosnap-fixture            rewrite the committed test fixture
+#     make protosnap-test               pytest, node unit tests, Playwright e2e
+# The e2e run needs only Chrome and Node: it serves the fixture, no KiCad.
+PROTOSNAP_GUEST ?= peripherals/dino_proto_io
+
+# 'protosnap' is also a directory: without this, make calls the target up to date
+.PHONY: protosnap protosnap-fixture protosnap-test
+
+protosnap:
+	$(CAD_PY) docs/notes/protosnap_gen.py --serve $(PROTOSNAP_GUEST)
+
+protosnap-fixture:
+	$(CAD_PY) docs/notes/protosnap_gen.py --fixture
+
+protosnap-test:
+	$(CAD_PY) -m pytest -q -p no:warnings docs/notes/test_protosnap.py docs/notes/test_protosnap_models.py
+	cd protosnap && npm ci --no-audit --no-fund && node --test "test/unit/*.test.mjs"
+	cd protosnap && npx playwright test
+
 # ---- serial ------------------------------------------------------------
 # Copied from intel-8008-vhdl/projects/b8008_monitor 2026-09-04. The serial
 # card (phase G) runs 9600 8N1: divisor 24 at 3.6864MHz, see asm/serbaud.asm.
