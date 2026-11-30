@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'docs', 'notes'))   # the shared tools: netlist, bus, oracle
 import fpga_cards  # noqa: E402
 import fpga_twin_gen as g  # noqa: E402
+import fpga_proto_top  # noqa: E402
 
 EDGE_SYMBOL = 'DINO_BUS_EDGE'
 
@@ -51,6 +52,16 @@ def generate(name, seed=1, half=g.HALF, out_dir=g.OUT_DIR):
     card = fpga_cards.CARDS[name]
     assert card['kind'] == 'kicad', name
     comps, nets = g.netlist(name, card['sch'], out_dir)
+    if card.get('host'):
+        # a design drawn on the Proto card: the card's own netlist is the host
+        guest = (comps, nets)
+        if card.get('bind_labels'):
+            guest = fpga_proto_top.bind_labels(guest, card['bind_labels'])
+        comps, nets, report = fpga_proto_top.merge(g.netlist(name + '_host', card['host'], out_dir), guest)
+        card = {**card, 'io_in': [(report['renamed'].get(r, r), p, port) for r, p, port in card['io_in']],
+                'io_out': [(report['renamed'].get(r, r), p, port) for r, p, port in card['io_out']]}
+        if report['unbound']:
+            print(f'{name}: guest labels that reach no pad: {", ".join(report["unbound"])}', file=sys.stderr)
     pin_net = {(r, p): n for n, nodes in nets.items() for r, p, _ in nodes}
     by_pin, how = edge_nets(comps, nets)
     edge = [(by_pin[pin] if g.live_net(by_pin[pin]) else None, stem)
@@ -58,7 +69,7 @@ def generate(name, seed=1, half=g.HALF, out_dir=g.OUT_DIR):
     ext = [(pin_net[(r, p)], port) for r, p, port in card['io_in']]
     probes = [(pin_net[(r, p)], port) for r, p, port in card['io_out']]
     text, info = g.build(name, f'fpga_card_gen.py from {card["sch"]} (edge: {how})',
-                         comps, nets, edge=edge, ext=ext, probes=probes,
+                         comps, nets, edge=edge, ext=ext, probes=probes, shunts=card.get('shunts', ()),
                          seed=seed, half=half)
     open(os.path.join(out_dir, f'{name}.v'), 'w').write(text)
     info['edge_from'] = how

@@ -166,7 +166,12 @@ def card_in_vh():
 
 # --- netlists -----------------------------------------------------------------------
 
+# the Proto card's '244s are valued without the N the netsim table spells
+ALIAS = {'74LS244': '74LS244N'}
+
+
 def part(value):
+    value = ALIAS.get(value, value)
     if value in EXTRA_PARTS:
         model, params = EXTRA_PARTS[value]
         return model, dict(params), EXTRA_PINS[model]
@@ -177,6 +182,7 @@ def part(value):
 
 
 def is_chip(value):
+    value = ALIAS.get(value, value)
     return value in ng.PARTS or value in EXTRA_PARTS
 
 

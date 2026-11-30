@@ -134,6 +134,8 @@ def main(argv):
     seeds = int(argv[argv.index('--seeds') + 1]) if '--seeds' in argv else 3
     only = argv[argv.index('--only') + 1] if '--only' in argv else None
     slots = fpga_slots_gen.SLOTS
+    if '--slots' in argv:       # --slots J1=dino_proto_io,J3=deadbeef_card: another slot table for this run
+        slots = dict(kv.split('=') for kv in argv[argv.index('--slots') + 1].split(','))
     print('slots: ' + '  '.join(f'{s}={n}' for s, n in sorted(slots.items())))
     if '--cards' in argv:
         card_runs(build(1, slots))

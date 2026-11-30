@@ -43,6 +43,23 @@ CARDS = {
         'outputs': {},
         'oracle': _dip,
     },
+    # dino_proto_io drawn on the Proto card: the card's own netlist hosts it (fpga_proto_top.py).
+    # Its bus labels are not wired to pads in KiCad yet, so bind_labels takes them to the raw
+    # bus on J2 (the breakout: pin n = edge pin n) as the finished drawing would. JP2/JP3 open:
+    # the guest decodes and drives W itself, the card's own '245 stays off. Drop bind_labels
+    # (the net that already reaches a pad is left alone) when the drawing is wired.
+    'dino_proto_io': {
+        'kind': 'kicad', 'sch': 'peripherals/dino_proto_io/dino_proto_io.kicad_sch', 'window': 0,
+        'host': 'peripherals/dino_proto/dino_proto.kicad_sch', 'shunts': [],
+        'bind_labels': {**{f'W{i}': f'J2.{8 + i}' for i in range(8)},
+                        'M11': 'J2.39', 'M12': 'J2.40', 'M13': 'J2.41', '~{IO_RD_Q}': 'J2.4'},
+        'io_in': [('SW1', str(i + 1), f'io_SW{i}') for i in range(8)],
+        'io_out': [],
+        'bind': {**{f'io_SW{i}_xo': "1'b0" for i in range(8)},
+                 **{f'io_SW{i}_xe': f'sw_closed[{i}]' for i in range(8)}},
+        'outputs': {},
+        'oracle': _dip,
+    },
     'proto_card': {
         'kind': 'rtl', 'src': 'fpga/cards/proto_card.v', 'window': 3,
         'io_in': [], 'io_out': [], 'bind': {}, 'outputs': {},
