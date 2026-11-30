@@ -44,15 +44,16 @@ CARDS = {
         'oracle': _dip,
     },
     # dino_proto_io drawn on the Proto card: the card's own netlist hosts it (fpga_proto_top.py).
-    # Its bus labels are not wired to pads in KiCad yet, so bind_labels takes them to the raw
-    # bus on J2 (the breakout: pin n = edge pin n) as the finished drawing would. JP2/JP3 open:
-    # the guest decodes and drives W itself, the card's own '245 stays off. Drop bind_labels
-    # (the net that already reaches a pad is left alone) when the drawing is wired.
+    # The switch bank (with its pull-ups) sits on CD0-7, the card's data pads on J5; the card's own
+    # '245 carries them to W. The guest straps DIR low (JP2.2 to GND: B->A always, so the '245 never
+    # drives the switches) and enables the '245 from ~CARD_RD (J4.1 to JP3.2: reads only, like the
+    # '244 it replaces). JP2 and JP3 stay open. The card's '138 decodes the slot: JP1 column 0
+    # (O0 to ~CARD_SEL) is slot 0. A '245 enabled by ~CARD_SEL drove CD high into closed switches
+    # on every write to the window (twin: contention), which is why the enable is ~CARD_RD.
     'dino_proto_io': {
         'kind': 'kicad', 'sch': 'peripherals/dino_proto_io/dino_proto_io.kicad_sch', 'window': 0,
-        'host': 'peripherals/dino_proto/dino_proto.kicad_sch', 'shunts': [],
-        'bind_labels': {**{f'W{i}': f'J2.{8 + i}' for i in range(8)},
-                        'M11': 'J2.39', 'M12': 'J2.40', 'M13': 'J2.41', '~{IO_RD_Q}': 'J2.4'},
+        'host': 'peripherals/dino_proto/dino_proto.kicad_sch',
+        'shunts': [('JP1', '1', '2')],
         'io_in': [('SW1', str(i + 1), f'io_SW{i}') for i in range(8)],
         'io_out': [],
         'bind': {**{f'io_SW{i}_xo': "1'b0" for i in range(8)},

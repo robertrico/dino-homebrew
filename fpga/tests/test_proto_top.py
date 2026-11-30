@@ -113,19 +113,23 @@ def real():
     return g.netlist('dino_proto', HOST, d), g.netlist('dino_proto_io', GUEST, d), d
 
 
-def test_the_real_guest_as_drawn_reaches_the_pads_only_for_its_rails_and_says_what_is_unwired(real):
+def test_the_real_guest_reaches_the_pads_it_needs_and_nothing_is_left_unwired(real):
     h, gu, _ = real
     comps, nets, rep = pt.merge(h, gu)
-    assert 'U76' in comps and 'U1' in comps                    # the guest's '138 and the card's own '138, side by side
-    # work in progress, as drawn 2026-11-30: its bus labels (W0-7, M11-13, ~IO_RD_Q) are not on pads yet.
-    # When the drawing is wired this goes green and the assertion should become == [].
-    assert rep['unbound'] == ['M11', 'M12', 'M13'] + [f'W{i}' for i in range(8)] + ['~{IO_RD_Q}']
+    assert rep['unbound'] == [] and rep['renamed'] == {}
+    assert {f'J5.{i}' for i in range(1, 9)} <= set(rep['pads_used'])          # the switches come in on CD0-7
+    assert 'U76' not in comps and 'SWITCH-GATE1' not in comps                   # the card's '138 and '245 do their jobs
+    nodes = lambda net: {(r, p) for r, p, _ in nets[net]}
+    assert ('JP2', '2') in nodes('GND')                                         # DIR strapped low: the '245 only ever drives W
+    assert {('J4', '1'), ('JP3', '2'), ('U3', '19')} <= nodes('~{CARD_RD}')     # enabled on reads only, not on every access
+    for i in range(8):                                                          # switch, pull-up, the card's '245 B side, pad J5
+        cd = {(r, p) for r, p, _ in nets[f'CD{i}']}
+        assert {('SW1', str(i + 1)), (f'R{17 + i}', '1'), ('U3', str(18 - i)), ('J5', str(i + 1))} <= cd
 
 
-def test_the_registry_entry_binds_those_labels_and_generates_a_card_with_both_chip_sets(real):
+def test_the_registry_entry_generates_a_card_with_the_hosts_chips_and_the_slot_shunts(real):
     _, _, d = real
     info = fpga_card_gen.generate('dino_proto_io', out_dir=d)
-    chips = set(info['chips'])
-    assert {'U1', 'U2', 'U3', 'U4', 'U5'} <= chips             # the Proto card's own chips are in the loop
-    assert {'SWITCH-GATE1', 'U76'} <= {c.replace('_', '-') if c.startswith('SWITCH') else c for c in chips}
+    assert set(info['chips']) == {'U1', 'U2', 'U3', 'U4', 'U5'}                # only the Proto card's chips: the guest adds none
     assert fpga_cards.CARDS['dino_proto_io']['window'] == fpga_cards.CARDS['dino_io']['window']
+    assert fpga_cards.CARDS['dino_proto_io']['shunts'] == [('JP1', '1', '2')]          # slot 0; JP2/JP3 open
