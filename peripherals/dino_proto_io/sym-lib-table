@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "dino_proto_interface") (type "KiCad") (uri "${KIPRJMOD}/../dino_proto_interface/dino_proto_interface.kicad_sym") (options "") (descr ""))
+)
