@@ -53,7 +53,7 @@ POWER = {"+5V", "GND"}
 
 # The four ICs, and nothing else with a U prefix. U104 joined with the
 # interrupt build (PHASE_INT, Rico 2026-10-01: a 7406N).
-ICS = {"U101": "74LS138", "U102": "74LS245", "U103": "16550", "U104": "7406"}
+ICS = {"U101": "74LS138", "U102": "74LS245", "U103": "16550", "U104": "7406", "U105": "74LS244"}
 
 # U103 outputs that are FORBIDDEN to leave the card (CARD-2), by pin. INTR
 # left this list with the interrupt build: it reaches the edge through U104.
@@ -160,11 +160,11 @@ def _joined(c, a, b):
 
 
 # ------------------------------------------------------------------- tests
-def test_three_ics_and_their_designators():
+def test_five_ics_and_their_designators():
     c = card()
     us = {r for r in c.value if r.startswith("U")}
     assert us == set(ICS), (
-        f"the card is U101 '138, U102 '245, U103 16550, U104 '06 and nothing else; "
+        f"the card is U101 '138, U102 '245, U103 16550, U104 '06, U105 '244 and nothing else; "
         f"found {sorted(us)}. Designators are the spec's: they must not "
         f"look like core ones (U1..U80 are spoken for).")
     for r, v in ICS.items():
@@ -231,11 +231,14 @@ def test_u102_ce_is_ser_sel():
 
 
 def test_u103_register_select_descends():
-    """A0 is pin 28, A1 pin 27, A2 pin 26. M0 -> 28."""
+    """A0 is pin 28, A1 pin 27, A2 pin 26. M0 -> 28, through U105 (the
+    '244 at the UART, 2026-11-28: M0-M2 in on 2/4/6, out on 18/16/14)."""
     c = card()
-    _on(c, "U103", "28", "M0")
-    _on(c, "U103", "27", "M1")
-    _on(c, "U103", "26", "M2")
+    for m, i, o, sa, pin in (("M0", "2", "18", "SA0", "28"), ("M1", "4", "16", "SA1", "27"),
+                             ("M2", "6", "14", "SA2", "26")):
+        _on(c, "U105", i, m)
+        _on(c, "U105", o, sa)
+        _on(c, "U103", pin, sa)
 
 
 def test_u103_chip_selects():
@@ -246,10 +249,15 @@ def test_u103_chip_selects():
 
 
 def test_u103_strobes_active_low_pins():
-    """~RD is 21, ~WR is 18. Landing ~{IO_RD_Q} on 22 builds a card that never reads."""
+    """~RD is 21, ~WR is 18. Landing the read strobe on 22 builds a card
+    that never reads. Both come through U105 (11 -> 9, 13 -> 7)."""
     c = card()
-    _on(c, "U103", "21", "~{IO_RD_Q}")
-    _on(c, "U103", "18", "~{IO_WR}")
+    _on(c, "U105", "11", "~{IO_RD_Q}")
+    _on(c, "U105", "9", "~{SER_RD}")
+    _on(c, "U103", "21", "~{SER_RD}")
+    _on(c, "U105", "13", "~{IO_WR}")
+    _on(c, "U105", "7", "~{SER_WR}")
+    _on(c, "U103", "18", "~{SER_WR}")
 
 
 def test_u103_active_high_duals_tied_low():
@@ -259,10 +267,19 @@ def test_u103_active_high_duals_tied_low():
     _rail(c, "U103", "19", "GND")
 
 
+def test_u105_enables_grounded():
+    """Both halves always on: the state the 11-28 counts were taken in."""
+    c = card()
+    _rail(c, "U105", "1", "GND")
+    _rail(c, "U105", "19", "GND")
+
+
 def test_u103_ads_low_mr_is_reset_b():
     c = card()
     _rail(c, "U103", "25", "GND")        # ~ADS: address is static
-    _on(c, "U103", "35", "RESET_B")      # MR, ACTIVE HIGH, not inverted
+    _on(c, "U105", "15", "RESET_B")      # MR, ACTIVE HIGH, not inverted, through U105 (15 -> 5)
+    _on(c, "U105", "5", "SER_MR")
+    _on(c, "U103", "35", "SER_MR")
 
 
 def test_u103_modem_inputs_tied_and_drawn():
