@@ -10,7 +10,7 @@
 //
 // This card answers 0xFF at every address of its window: a card that
 // decodes but holds nothing. It never drives W outside its window or on a
-// write, and drives no other pin (test_fpga_slots.py).
+// write, and drives no other pin.
 module proto_card #(parameter integer WINDOW = 3) (
 `include "dino_card_ports.vh"
 );

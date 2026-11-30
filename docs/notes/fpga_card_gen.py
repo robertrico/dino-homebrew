@@ -13,8 +13,7 @@ Where the edge comes from:
     serial card's J2, drawn 2026-10-30);
   - for a card drawn without one, its labels: a label named after a bus
     signal IS that signal's pin, on its bus_gen.BUS pin, as a drawn edge
-    would put it. test_fpga_slots.py holds the two rules to the same
-    pinout.
+    would put it. Both rules follow the same pinout.
 """
 import os
 import sys

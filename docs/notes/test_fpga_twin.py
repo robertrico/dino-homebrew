@@ -1,18 +1,20 @@
 """Parity tests for the FPGA twin (fpga_twin_gen.py, fpga/ttl_fpga.v).
 
-The FPGA twin must be the drawing, pin for pin, in all three projects:
+The FPGA twin must be the drawing, pin for pin, for the mainboard:
 
-  - connectivity: every chip pin in each project's netlist is read from,
+  - connectivity: every chip pin in the mainboard's netlist is read from,
     or drives, exactly the net the netlist puts it on, and nothing else.
     Read back from the generated Verilog text, not from the generator's
     own tables;
-  - the parts only the cards carry (7406N, 16550, the 3.6864 MHz can): their
-    pin tables against the pin names in the netlist (the main board's are
-    netsim's, held by test_netsim.py);
-  - (the edge, slots and backplane: test_fpga_slots.py);
   - the models: each fpga/ttl_fpga.v part driven side by side with its
     netsim/ttl_models.v counterpart (whose datasheet tables test_netsim.py
     holds), on a random walk of one-pin changes, and every output compared.
+
+The peripheral cards are not tested here, nor combined with the mainboard: with
+the machine on a PCB, each card is its own project and is checked on its own
+(test_serial_card.py, test_bus_gen.py, test_proto_card.py). The generators that
+seat cards in the twin's slots are still there (fpga_slots_gen.py); only the
+whole-system card-combination tests were retired (Rico, 2026-11-30).
 """
 import os
 import random
@@ -23,14 +25,11 @@ import tempfile
 
 import pytest
 
-import fpga_cards
 import fpga_core_gen
-import fpga_slots_gen
 import fpga_twin_gen as g
 import netsim_gen as ng
 
-PROJECTS = {'dino_core': fpga_core_gen.SCH,
-            **{n: c['sch'] for n, c in fpga_cards.CARDS.items() if c['kind'] == 'kicad'}}
+PROJECTS = {'dino_core': fpga_core_gen.SCH}
 SHUNTS = {'dino_core': fpga_core_gen.SHUNTS}
 FPGA_MODELS = os.path.join(g.ROOT, 'fpga', 'ttl_fpga.v')
 NETSIM_MODELS = os.path.join(g.ROOT, 'netsim', 'ttl_models.v')
@@ -43,7 +42,7 @@ SUPPLY = {'+5V': "1'b1", 'GND': "1'b0"}
 def twin():
     """{project: (comps, nets, parsed verilog)}, freshly generated."""
     d = tempfile.mkdtemp()
-    fpga_slots_gen.generate(seed=1, out_dir=d)
+    fpga_core_gen.generate(seed=1, out_dir=d)
     out = {}
     for name in PROJECTS:
         comps, nets = g.load(os.path.join(d, f'{name}.xml'))
@@ -75,10 +74,9 @@ def chip_refs(comps):
             or (v.startswith('74') and r[0] not in 'RCJ')}
 
 
-# --- connectivity, all three projects ---------------------------------------
+# --- connectivity, the mainboard --------------------------------------------
 
-@pytest.mark.parametrize('name, count', [('dino_core', 87), ('dino_io', 2),
-                                         ('dino_serial', 6)])
+@pytest.mark.parametrize('name, count', [('dino_core', 87)])
 def test_every_chip_is_instanced(twin, name, count):
     comps, _, v = twin[name]
     want = {iref(r) for r in chip_refs(comps)}
@@ -110,7 +108,7 @@ def test_every_input_pin_reads_its_net(twin, name):
                 want = SUPPLY.get(n) or net_of[n]
             assert conns[f'i{pin}'] == want, f'{name} {r}.{pin} ({fn}): netlist {n}'
             checked += 1
-    assert checked > {'dino_core': 900, 'dino_io': 9, 'dino_serial': 50}[name]
+    assert checked > {'dino_core': 900}[name]
 
 
 def drivers(v, w, ports):
@@ -165,7 +163,7 @@ def test_every_pass_through_is_a_series_part(twin, name):
             assert pair in series, f'{name}: {n} copies {v["wires"][src]}, no series part'
             got.add(pair)
     assert got == series
-    assert len(got) == {'dino_core': 6, 'dino_io': 0, 'dino_serial': 0}[name]
+    assert len(got) == {'dino_core': 6}[name]
 
 
 @pytest.mark.parametrize('name', list(PROJECTS))
@@ -178,26 +176,6 @@ def test_undriven_nets_float_high_only_where_nothing_drives(twin, name):
             drv = [(r, p) for r, p, _ in nets[n] if r in chip_refs(comps)
                    and g.part(comps[r])[2].get(int(p), ('', 'p'))[1] in 'ozbc']
             assert not drv, (name, n, drv)
-
-
-# --- pin tables of the card-only parts --------------------------------------
-
-def test_card_part_pin_names_match_netlist(twin):
-    checked = 0
-    for name in ('dino_io', 'dino_serial'):
-        comps, nets, _ = twin[name]
-        for n, nodes in nets.items():
-            for r, p, fn in nodes:
-                if comps[r] not in g.EXTRA_PARTS or fn is None:
-                    continue
-                model = g.EXTRA_PARTS[comps[r]][0]
-                got = g.EXTRA_PINS[model][int(p)][0]
-                want = re.sub(r'_\d+$', '', fn)
-                norm = lambda s: re.sub(r'[~{}]', '', s).upper()
-                assert norm(got) == norm(want), f'{name} {r}.{p}: netlist {fn}, table {got}'
-                checked += 1
-    assert checked >= 40
-
 
 # --- the models, side by side with netsim's ----------------------------------
 

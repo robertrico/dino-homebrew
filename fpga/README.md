@@ -91,10 +91,9 @@ of `src`: draw it with a `DINO_BUS_EDGE`, give its off-edge parts
 slot table's two-cards-one-window check know it. The usual path is RTL
 first, then the drawing, keeping the oracle and the test image.
 
-`docs/notes/test_fpga_slots.py` holds every card to the API (exact ports,
-synthesizes alone; each KiCad card's edge against its netlist; RTL cards
-drive W only inside their window on a read) and shows the recipe working
-end to end.
+The card API is the contract above. (The card-combination tests that once held every card to it, `test_fpga_slots.py`, were retired 2026-11-30:
+with the machine on a PCB each peripheral is checked on its own, and the slot table's KiCad cards now read `peripherals/dino_io/` and
+`peripherals/dino_serial/`.)
 
 ## The serial line to the host
 
