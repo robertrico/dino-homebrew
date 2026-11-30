@@ -166,15 +166,25 @@ expected:
 	@$(PY) docs/notes/progrom_gen.py --expected
 
 test:
-	$(PY) -m pytest docs/notes -q
+	$(PY) -m pytest -q
+
+# the same suite in parts: the machine, the KiCad tooling, each peripheral, the FPGA twin
+test-system:
+	$(PY) -m pytest -q tests/system
+test-kicad:
+	$(PY) -m pytest -q tests/kicad
+test-peripherals:
+	$(PY) -m pytest -q peripherals dino_bus
+test-fpga:
+	$(PY) -m pytest -q fpga/tests
 
 # the twin: every ROM-only coverage image on the Rev 1.0 netlist vs the oracle
 twin:
 	$(PY) docs/notes/netsim_suite.py --seeds 3
 
-# the FPGA twin with its slot table (docs/notes/fpga_slots_gen.py SLOTS)
+# the FPGA twin with its slot table (fpga/generators/fpga_slots_gen.py SLOTS)
 fpga-twin:
-	$(PY) docs/notes/fpga_twin_suite.py --seeds 3
+	$(PY) fpga/generators/fpga_twin_suite.py --seeds 3
 
 # ---- case ------------------------------------------------------------------
 # The case, generated from the Rev 1.0 PCB (docs/notes/case_gen.py). build123d
@@ -196,7 +206,7 @@ case-render:
 	$(CAD_PY) docs/notes/case_render.py
 
 case-test:
-	$(CAD_PY) -m pytest -q -p no:warnings docs/notes/test_case_gen.py
+	$(CAD_PY) -m pytest -q -p no:warnings case/tests/test_case_gen.py
 
 # ---- ProtoSnap ---------------------------------------------------------
 # The 3D layout tool for the DINO Proto card (docs/superpowers/specs/2026-11-29-
@@ -218,7 +228,7 @@ protosnap-fixture:
 	$(CAD_PY) docs/notes/protosnap_gen.py --fixture
 
 protosnap-test:
-	$(CAD_PY) -m pytest -q -p no:warnings docs/notes/test_protosnap.py docs/notes/test_protosnap_models.py
+	$(CAD_PY) -m pytest -q -p no:warnings protosnap/test/python
 	cd protosnap && npm ci --no-audit --no-fund && node --test "test/unit/*.test.mjs"
 	cd protosnap && npx playwright test
 
@@ -252,7 +262,7 @@ kill-monitor:
 	    echo "minicom not running"; \
 	fi
 
-.PHONY: list-asm assemble-all gen-microcode gen-progrom gen-isa expected test twin fpga-twin case case-test case-render \
+.PHONY: test-system test-kicad test-peripherals test-fpga list-asm assemble-all gen-microcode gen-progrom gen-isa expected test twin fpga-twin case case-test case-render \
         burn-real-u9 burn-real-u15 burn-real-u23 burn-prog burn-prog-diag \
         list-prog read-prog id-rom verify-prog verify-prog-diag \
         verify-real-u9 verify-real-u15 verify-real-u23 \

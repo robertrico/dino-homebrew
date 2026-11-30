@@ -587,7 +587,7 @@ def split_card_zero(repo):
     with open(os.path.join(card, CARD + ".kicad_sch"), "w") as f:
         f.write(txt)
     # project file: the serial card's, renamed, exclusions cleared
-    with open(os.path.join(repo, "peripherals", "dino_serial", "dino_serial.kicad_pro")) as f:
+    with open(os.path.join(repo, "peripherals", "dino_proto", "dino_proto.kicad_pro")) as f:
         pro = json.load(f)
     pro["meta"]["filename"] = CARD + ".kicad_pro"
     pro["sheets"] = [[new_uuid, "Root"]]

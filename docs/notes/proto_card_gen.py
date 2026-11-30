@@ -40,12 +40,11 @@ PERIPHERALS = os.path.join(REPO, "peripherals")        # every peripheral card's
 
 
 def _template_pro():
-    """A KiCad project file to copy the project settings from: any peripheral's, the serial card's first."""
-    for name in ("dino_serial", "dino_io", "dino_proto"):
-        p = os.path.join(PERIPHERALS, name, name + ".kicad_pro")
-        if os.path.exists(p):
-            return p
-    raise FileNotFoundError(f"no peripheral project in {PERIPHERALS} to copy the project settings from")
+    """The KiCad project file the starter projects copy their settings from: the proto card's own."""
+    p = os.path.join(PERIPHERALS, PROJECT, PROJECT + ".kicad_pro")
+    if not os.path.exists(p):
+        raise FileNotFoundError(f"{p} is missing: the starter projects take their project settings from it")
+    return p
 KICAD_APP = os.environ.get("KICAD_APP", "/Applications/KiCad/KiCad.app/Contents")   # tests set it to simulate a machine without KiCad
 KICAD_CLI = KICAD_APP + "/MacOS/kicad-cli"
 KICAD_PY = KICAD_APP + "/Frameworks/Python.framework/Versions/Current/bin/python3"

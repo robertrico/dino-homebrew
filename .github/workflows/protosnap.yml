@@ -5,9 +5,9 @@ name: protosnap
 
 on:
   push:
-    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/test_protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
+    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
   pull_request:
-    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/test_protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
+    paths: ['protosnap/**', 'docs/notes/protosnap*', 'docs/notes/proto_card_gen.py', '.github/workflows/protosnap.yml']
   workflow_dispatch:
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Python tests (the KiCad ones skip themselves)
         run: |
           pip install pytest
-          python -m pytest -q -p no:warnings docs/notes/test_protosnap.py docs/notes/test_protosnap_models.py
+          python -m pytest -q -p no:warnings protosnap/test/python
       - name: Unit tests
         working-directory: protosnap
         run: |

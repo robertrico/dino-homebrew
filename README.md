@@ -164,12 +164,14 @@ Each of these exists because something went wrong first:
 dino_v0_0_2/     KiCad project: the mainboard schematics and the Rev 1.0 PCB
 dino_bus/        card-edge connector symbol and socket footprint
 peripherals/     every peripheral card's KiCad project, one folder each:
-                   dino_io (card 0, the DIP switch card), dino_serial (card 1, the 16550 serial card),
+                   dino_io (card 0, the DIP switch card, being replaced by dino_proto_io),
                    dino_proto (the prototype card), dino_proto_interface (its library for guest
                    designs) and the designs drawn on it (dino_proto_io, ...)
 asm/             program sources (.asm); asm/ram/ loads over serial
 roms/            the burned images, CRCs and expected outputs (roms/README.md)
-docs/notes/      generators, design notes, host tests
+docs/notes/      generators and tools, and the design notes
+tests/           host tests: system/ (the machine), kicad/ (the KiCad tooling); the rest of the
+                 host tests sit beside what they test (peripherals/<card>/tests, fpga/tests, ...)
 docs/captures/   scope, logic analyzer and PCB review captures
 datasheets/      74-series and memory parts
 ```
