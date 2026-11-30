@@ -44,7 +44,10 @@ export function todoItems(project, index, state) {
     if (rail) {
       const rails = index.railHoles(rail);
       for (const e of eps) {
-        if (e.kind !== 'pin' || !rails.length) continue;
+        if (!rails.length) continue;
+        // a part pin always owes its rail a wire; a card pad does too unless the card already has it on that rail
+        // (the Proto card's JP2.2 is the '245's DIR, not GND: a design that straps it to GND must wire it)
+        if (e.kind === 'pad' ? railOf(index.byId(e.holeId)?.net) === rail : e.kind !== 'pin') continue;
         const nearest = rails.reduce((b, h) => (dist(e, h) < dist(e, b) ? h : b));
         const end = { kind: 'rail', key: `RAIL:${rail}`, ref: null, pin: null, holeId: nearest.id, x: nearest.x, y: nearest.y, net: rail };
         items.push({ id: `${net}|${e.key}|${end.key}`, net, a: e, b: end, lengthMm: round2(dist(e, end)) });

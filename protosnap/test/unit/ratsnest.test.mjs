@@ -100,3 +100,44 @@ test('two pins of one net in the same hole make no zero-length item', () => {
   const list = bySig(items(p, st), 'SIG_A');
   assert.ok(list.every(i => i.lengthMm > 0 || i.a.holeId !== i.b.holeId));
 });
+
+// a jumper pad on the card that the design straps to a rail (the Proto card's JP2.2 to GND): the card
+// gives the pad its own net (W_DIR), the design wants it on GND, so a wire is owed
+function withStrappedPad() {
+  const p = circuit();
+  p.board.pads.push({ id: 'JP9.2', ref: 'JP9', pin: '2', net: 'W_DIR', x: 60.5, y: 5.5 },
+    { id: 'J9.3', ref: 'J9', pin: '3', net: 'GND', x: 63, y: 5.5 });          // this one is on GND already
+  p.guest.proto.pads['JP9.2'] = 'GND';
+  p.guest.proto.pads['J9.3'] = 'GND';
+  return p;
+}
+
+test('a card pad strapped to a rail owes a wire to the nearest hole of that rail, with nothing placed', () => {
+  const p = withStrappedPad();
+  const list = items(p, emptyState()).filter(i => i.a.key === 'PROTO1.JP9.2' || i.b.key === 'PROTO1.JP9.2');
+  assert.equal(list.length, 1);
+  const [it] = list;
+  assert.equal(it.net, 'GND');
+  assert.equal(it.a.kind, 'pad');
+  assert.equal(it.b.kind, 'rail');
+  assert.equal(it.b.net, 'GND');
+  assert.equal(it.a.holeId, 'JP9.2');                                          // the pad's own hole, so a ring can mark it
+  assert.ok(it.lengthMm > 0);
+});
+
+test('that pad is done when a wire joins it to the rail, and not before', () => {
+  const p = withStrappedPad();
+  const c0 = ctx(p, emptyState());
+  const it = todoItems(c0.project, c0.index, c0.state).find(i => i.a.key === 'PROTO1.JP9.2');
+  assert.equal(isDone(it, physicalNets(c0.project, c0.index, c0.state), c0.index), false);
+  const st = emptyState();
+  st.wires = [wireBetween(p, 'w9', 'JP9.2', it.b.holeId)];
+  const c1 = ctx(p, st);
+  assert.equal(isDone(it, physicalNets(c1.project, c1.index, c1.state), c1.index), true);
+});
+
+test('a card pad already on its rail owes nothing', () => {
+  const p = withStrappedPad();
+  const list = items(p, emptyState());
+  assert.equal(list.filter(i => i.a.key === 'PROTO1.J9.3' || i.b.key === 'PROTO1.J9.3').length, 0);
+});
