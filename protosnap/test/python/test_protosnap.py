@@ -187,7 +187,6 @@ class TestFootprintText(unittest.TestCase):
         self.assertEqual([p["num"] for p in spec["pads"]], ["1", "2"])
 
 
-@unittest.skipUnless(HAVE_STOCK, "KiCad's stock footprint libraries")
 class TestKinds(unittest.TestCase):
     def test_a_dip_switch_is_its_own_kind_so_it_gets_its_own_model(self):
         self.assertEqual(pl._kind("Button_Switch_THT:SW_DIP_SPSTx08_Slide_9.78x22.5mm_W7.62mm_P2.54mm"), "dipsw")
@@ -197,6 +196,7 @@ class TestKinds(unittest.TestCase):
         self.assertIn("dipsw", pl._HEIGHT)
 
 
+@unittest.skipUnless(HAVE_STOCK, "KiCad's stock footprint libraries")
 class TestFootprintSpecs(unittest.TestCase):
     """Any footprint a guest part uses becomes pads, a courtyard and a kind, read
     from the .kicad_mod files; nothing is a hand-kept table."""
