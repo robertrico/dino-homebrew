@@ -1,0 +1,39 @@
+; Blinken #1 - Switch 55 and AA for funs
+
+
+STACK:	.equ	0x80FF
+
+	.org	0x9000
+
+	LDAI	0x00
+	OUT
+	JMP	MAIN
+
+FIVE:
+	LDAI	0x55
+	OUT
+	RET
+A:
+	LDAI	0xAA
+	OUT
+	RET
+
+LOOP:
+	LDCI	128
+D1:	LDAI	0xFF
+D2:	DCR
+	JNZ	D2
+	MOVAC
+	DCR
+	MOVCA
+	JNZ	D1
+	RET
+
+MAIN:	
+	CALL FIVE
+	LDAI	0x5F
+	CALL LOOP
+	CALL A
+	LDAI	0x5F
+	CALL LOOP
+	JMP MAIN
