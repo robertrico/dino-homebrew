@@ -1,6 +1,6 @@
 # DINO
 
-**D**iscrete **I**ntegrated **N**ISC **O**perator — an 8-bit CPU built from
+**D**iscrete **I**ntegrated **N**umeric **O**perator — an 8-bit CPU built from
 74-series logic. No microcontroller, no FPGA, no CPU chip: every register,
 every bus, every gate is a chip you can put a probe on.
 

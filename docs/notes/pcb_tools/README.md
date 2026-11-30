@@ -21,5 +21,5 @@ placements are applied through Konnect `set_component_placements`.
                                    and front-panel geometry it encodes.
 
 Pipeline: anneal -> report -> Konnect set_component_placements ->
-score_placement -> docs/notes/test_pcb_envelope.py -> pcbnew DSN export
+score_placement -> tests/kicad/test_pcb_envelope.py -> pcbnew DSN export
 -> Freerouting -> KiCad SES import -> hairpin sweep -> pours -> DRC.
