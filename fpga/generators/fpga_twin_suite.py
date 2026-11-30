@@ -4,7 +4,7 @@
     python3 docs/notes/fpga_twin_suite.py [--seeds N] [--only PROG_x] [--cards]
 
 The twin is built for the slot table (fpga_slots_gen.SLOTS: card zero in
-J1, the serial card in J2, the DEADBEEF card in J3). For each power-up seed
+J1, the DEADBEEF card in J3). For each power-up seed
 it is regenerated (each stateful part's power-up state) and built with
 Verilator, then each image runs until HALT. Pass = HALT, OB as the oracle
 says, and no tick with two drivers on one net.
@@ -13,11 +13,13 @@ The oracle (progrom_gen.simulate) runs each image with the same slot table
 (fpga_cards.oracle_cards): card zero with every switch open reads 0xFF,
 the DEADBEEF card its cells. The serial card is not oracled (its UART is
 temporal), so the oracle sees slot 1 empty, as netsim_suite does, and the
-images that drive it are not in this list.
+images that drive it are not in this list (no serial card is seated since
+2026-11-30; the serial images, the monitor and BASIC come back with a serial
+design on the proto host).
 
---cards runs the images that need the serial card or a switch setting, on
-seed 1, and prints what they send and show (no oracle: their answers are
-datasheet-sourced; compare the log against a known-good one).
+--cards runs the images that need a switch setting, on seed 1, and prints
+what they show (no oracle: their answers are datasheet-sourced; compare the
+log against a known-good one).
 """
 import os
 import re
@@ -26,6 +28,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'docs', 'notes'))   # the shared tools: netlist, bus, oracle
 import fpga_cards  # noqa: E402
 import fpga_slots_gen  # noqa: E402
 import netsim_suite  # noqa: E402  (image filter and source check only)
@@ -111,15 +114,9 @@ def oracle_images(slots, skipped=None):
     return out
 
 
-# --cards: (image, plusargs) -- the serial images, card zero's switches,
-# the monitor and SCELBAL, as the 2026-10-30 before-slots log ran them
+# --cards: (image, plusargs) -- card zero's switches
 CARD_RUNS = [
-    *[(s, ['+HALT_TICKS=500000', '+MAX_TICKS=200000000'])
-      for s in ('sertx', 'serid', 'serid_aa', 'serlsr', 'seriir', 'serloop')],
     ('dip', ['+SW=00']), ('dip', ['+SW=e1']),
-    ('imon', [r'+SIN=\rD 0000\r~', '+MAX_TICKS=150000000']),
-    ('basic', [r'+SIN=\rG 0A00\r~PRINT 2/3\r~PRINT PEEK(16384)\r~',
-               '+MAX_TICKS=400000000', '+SW=80']),
 ]
 
 

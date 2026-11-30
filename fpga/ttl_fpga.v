@@ -1,4 +1,4 @@
-// Part models for the FPGA twin (docs/notes/fpga_twin_gen.py).
+// Part models for the FPGA twin (fpga/generators/fpga_twin_gen.py).
 //
 // Synthesizable, one module per part type. Ports follow the DIP pin
 // numbers: iN = the resolved level on pin N (input or bidirectional),

@@ -71,6 +71,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'docs', 'notes'))   # the shared tools: netlist, bus, oracle
 import netsim_gen as ng  # noqa: E402  (pin tables only; netsim is not changed)
 import bus_gen  # noqa: E402
 

@@ -1,7 +1,7 @@
 # The FPGA twin: the mainboard and its seated cards as gates on the ECP5-5G Versa.
 #
 #     make gen                    regenerate fpga/gen/ for the slot table
-#                                 (docs/notes/fpga_slots_gen.py SLOTS)
+#                                 (fpga/generators/fpga_slots_gen.py SLOTS)
 #     make sim                    every coverage image, simulated, vs the oracle
 #     make bit IMAGE=isa          build/dino_isa.bit with roms/PROG_isa.bin in U24
 #     make prog IMAGE=isa         load it into the FPGA's SRAM (volatile)
@@ -22,10 +22,10 @@ SRC   = $(CURDIR)/ttl_fpga.v $(SYSTEM) $(CURDIR)/pll_48mhz.v $(CURDIR)/versa_top
 
 .PHONY: gen sim bit prog prog-flash clean
 gen:
-	$(PY) ../docs/notes/fpga_slots_gen.py
+	$(PY) generators/fpga_slots_gen.py
 
 sim:
-	$(PY) ../docs/notes/fpga_twin_suite.py --seeds 3
+	$(PY) generators/fpga_twin_suite.py --seeds 3
 
 $(GEN)/$(ROM).hex: ../roms/$(ROM).bin
 	$(PY) -c "import sys; d=open(sys.argv[1],'rb').read(); \
@@ -35,7 +35,7 @@ bit: $(BUILD)/dino_$(IMAGE).bit
 
 # yosys reads the ROM images relative to fpga/gen (U9.hex etc.), so it runs there
 $(GEN)/dino_system_files.txt:
-	$(PY) ../docs/notes/fpga_slots_gen.py
+	$(PY) generators/fpga_slots_gen.py
 
 $(BUILD)/dino_$(IMAGE).bit: $(GEN)/dino_system_files.txt $(SRC) $(GEN)/$(ROM).hex versa.lpf
 	mkdir -p $(BUILD)

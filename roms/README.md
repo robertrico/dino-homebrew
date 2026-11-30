@@ -445,7 +445,7 @@ time the DIAG image is reburned — no reason to reburn just for this.
     interpreting the same microcode the machine will run.
     `*` never halts (last OB shown). `+` reads a card that exists
     only on the FPGA twin, scored with its slot table
-    (docs/notes/fpga_slots_gen.py); with the slot empty it fails.
+    (fpga/generators/fpga_slots_gen.py); with the slot empty it fails.
 
     IMAGE            CRC16   OB    SOURCE
     PROG_basic.bin   0xC34C  UNORACLED asm/basic.asm

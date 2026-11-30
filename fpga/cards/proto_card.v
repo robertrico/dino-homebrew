@@ -1,11 +1,11 @@
 // proto_card -- the template for a hand-written DINO card.
 //
-// A card on the card contract (docs/notes/fpga_twin_gen.py docstring): its
+// A card on the card contract (fpga/generators/fpga_twin_gen.py docstring): its
 // port list IS fpga/gen/dino_card_ports.vh, the 37 non-rail pins of the
 // 50-pin edge by pin number. Copy this file to fpga/cards/<name>.v, rename
 // the module, fill in "the card": what it answers on a read (rdata) and
 // what it takes on a write (win_wr, in_W*). Then add its entry, with its
-// oracle model, to docs/notes/fpga_cards.py and seat it with one line in
+// oracle model, to fpga/generators/fpga_cards.py and seat it with one line in
 // fpga_slots_gen.SLOTS.
 //
 // This card answers 0xFF at every address of its window: a card that

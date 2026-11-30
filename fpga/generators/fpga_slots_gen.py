@@ -21,7 +21,7 @@ The backplane joins each seated card to its slot by pin number, port for
 port, through two wires per pin: to_jK_eP_S (core jK_eP_S_do/_de -> card
 eP_S_xo/_xe) and from_jK_eP_S (card eP_S_do/_de -> core jK_eP_S_xo/_xe). An empty slot drives nothing (its _xe is 0). dino_system's
 own ports are the machine's: clk, live, rc_low (hold the reset RC node
-low), sw_closed (card zero's SW1), sin/sout (the serial card's line), ob,
+low), sw_closed (card zero's SW1), sin/sout (a serial card's line; none is seated now), ob,
 halt, contention; a card's io ports bind to them by its registry entry.
 """
 import os
@@ -29,6 +29,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'docs', 'notes'))   # the shared tools: netlist, bus, oracle
 import fpga_card_gen  # noqa: E402
 import fpga_cards  # noqa: E402
 import fpga_core_gen  # noqa: E402
@@ -38,7 +39,6 @@ import fpga_twin_gen as g  # noqa: E402
 # picks its window (fpga_cards.CARDS[...]['window']).
 SLOTS = {
     'J1': 'dino_io',          # card 0: DIP switch, 0x4000
-    'J2': 'dino_serial',      # card 1: 16550, 0x4800
     'J3': 'deadbeef_card',    # card 2: RTL, 0x5000
 }
 

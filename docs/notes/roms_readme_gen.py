@@ -287,6 +287,7 @@ def handwritten_rows():
         if fn[:-4] in CARD_IMAGES:
             # an image for a card only the FPGA twin seats: scored with its
             # slot table, marked `+`
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fpga', 'generators'))
             import fpga_cards
             import fpga_slots_gen
             cards = fpga_cards.oracle_cards(fpga_slots_gen.SLOTS)
@@ -552,7 +553,7 @@ def build():
               "    interpreting the same microcode the machine will run.",
               "    `*` never halts (last OB shown). `+` reads a card that exists",
               "    only on the FPGA twin, scored with its slot table",
-              "    (docs/notes/fpga_slots_gen.py); with the slot empty it fails.",
+              "    (fpga/generators/fpga_slots_gen.py); with the slot empty it fails.",
               "",
               "    IMAGE            CRC16   OB    SOURCE"]
         for fn, crc, ob, src in hand:

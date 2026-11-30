@@ -1,7 +1,7 @@
 ; deadbeef.asm -- card 2 on the FPGA twin: four cells, its window, its quiet.
 ;
 ;   build:  make assemble-deadbeef
-;   run:    python3 docs/notes/fpga_twin_suite.py --only PROG_deadbeef
+;   run:    python3 fpga/generators/fpga_twin_suite.py --only PROG_deadbeef
 ;
 ; The DEADBEEF card (fpga/cards/deadbeef_card.v) answers window 2,
 ; 0x5000-0x57FF: DE AD BE EF at offsets 0x000, 0x555, 0x2AA, 0x7FF (between

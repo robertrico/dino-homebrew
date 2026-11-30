@@ -43,15 +43,6 @@ CARDS = {
         'outputs': {},
         'oracle': _dip,
     },
-    'dino_serial': {
-        'kind': 'kicad', 'sch': 'peripherals/dino_serial/dino_serial.kicad_sch', 'window': 1,
-        'io_in': [('J1', '3', 'io_SIN')],          # FTDI header RX into SIN
-        'io_out': [('J1', '4', 'io_SOUT')],        # SOUT out to the header
-        'bind': {'io_SIN_xo': 'sin', 'io_SIN_xe': "1'b1"},
-        'outputs': {'sout': 'io_SOUT'},
-        # the UART is temporal; the oracle models it itself (simulate serial=)
-        'oracle': None,
-    },
     'proto_card': {
         'kind': 'rtl', 'src': 'fpga/cards/proto_card.v', 'window': 3,
         'io_in': [], 'io_out': [], 'bind': {}, 'outputs': {},
