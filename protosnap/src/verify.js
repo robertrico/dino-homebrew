@@ -212,7 +212,7 @@ export function reportMarkdown(r, { project, layoutName = r.layoutName, generate
   L.push('', '## Cut list', '', '| Wire | Gauge | Colour | Length | From | To |', '|---|---|---|---|---|---|');
   for (const c of r.cut) L.push(`| ${c.id} | ${c.gauge ?? '-'} | ${c.color} | ${c.lengthMm ? `${c.lengthMm} mm` : '-'} | ${c.from} | ${c.to} |`);
   L.push('', '## Solder order', '');
-  r.order.forEach((o, i) => L.push(`${i + 1}. ${o.id} (${o.reason})`));
+  r.order.forEach((o, i) => L.push(`${i + 1}. ${o.kind === 'jumper' ? 'Jumper' : 'Wire'} ${o.id} (${o.reason})`));
   if (r.advisories.length) { L.push('', '## Advisories', ''); for (const a of r.advisories) L.push(`- ${a.message}`); }
   return `${L.join('\n')}\n`;
 }

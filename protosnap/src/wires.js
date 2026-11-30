@@ -197,3 +197,42 @@ export function laneMap(index, wires) {
   }
   return out;
 }
+
+// Where a wire's name tag goes: the middle of its longest straight run on one face (the first of equals).
+// A face change is a hole, not a run. null for a wire with no run.
+export function wireLabelSpot(wire) {
+  const pts = wire.points || [];
+  let best = null;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    if (pts[i].face !== pts[i + 1].face) continue;
+    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    if (len < 1e-6) continue;
+    if (!best || len > best.len + 1e-9) best = { len, x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2, face: pts[i].face };
+  }
+  return best && { x: best.x, y: best.y, face: best.face };
+}
+
+// Name tags that do not sit on each other. Each wire (or jumper, as {id, points}) takes the first spot, in
+// order, whose tag clears every tag already placed on that face: the middle of its longest runs first, then
+// further along them. Wires side by side end up staggered along their length. A wire with no run has no tag.
+export const TAG_W = 4.2, TAG_H = 1.9;           // mm, a hair more than the drawn tag so they never touch
+const FRACTIONS = [0.5, 0.3, 0.7, 0.15, 0.85, 0.4, 0.6, 0.05, 0.95];
+export function placeWireTags(items) {
+  const placed = [];
+  const free = c => !placed.some(p => p.face === c.face && Math.abs(p.x - c.x) < TAG_W && Math.abs(p.y - c.y) < TAG_H);
+  for (const it of items) {
+    const pts = it.points || [];
+    const runs = [];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      if (pts[i].face !== pts[i + 1].face) continue;
+      const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      if (len > 1e-6) runs.push({ a: pts[i], b: pts[i + 1], len, face: pts[i].face });
+    }
+    if (!runs.length) continue;
+    runs.sort((p, q) => q.len - p.len);
+    const cands = [];
+    for (const f of FRACTIONS) for (const r of runs.slice(0, 3)) cands.push({ id: it.id, x: r.a.x + (r.b.x - r.a.x) * f, y: r.a.y + (r.b.y - r.a.y) * f, face: r.face });
+    placed.push(cands.find(free) ?? cands[0]);
+  }
+  return placed;
+}

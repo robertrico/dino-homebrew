@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createScene, pageToLocal, TOP } from './scene.js';
 import { createPartFactory } from './parts3d.js';
-import { buildWire, buildJumper, buildRatsnest, WIRE_HEX } from './wires3d.js';
+import { buildWire, buildJumper, buildRatsnest, buildWireTag, WIRE_HEX } from './wires3d.js';
 import { shoveWire, shoveJumper, shoveSegment, nearestSegment, grabAt, planShove } from './shove.js';
 import { removeNode, nodeAt } from './nodes.js';
 import { laneMap, LANE_GAP } from './wires.js';
@@ -19,7 +19,7 @@ import { snapPart } from './snap.js';
 import { createRouter } from './routing.js';
 import { placePins } from './footprints.js';
 import { validatePlacement } from './placement.js';
-import { validateJumper, wireLength } from './wires.js';
+import { validateJumper, wireLength, placeWireTags, jumperPath } from './wires.js';
 import { renderShelf, renderTools, esc, fn } from './ui.js';
 
 const $ = id => document.getElementById(id);
@@ -96,7 +96,7 @@ async function main() {
 
   const fpHealth = partHealth(project);          // wrong footprints, found once from the netlist and the .kicad_mod files
   const ui = { tool: 'select', color: 'blue', gauge: 30, sort: 'net', checksOpen: false, selected: null, selectedWire: null,
-    selectedItem: null, hover: null, jumperStart: null, drag: null, highlight: null, saveText: '', cam: 'angled', pinnedItem: null, ratsnest: true, see: true, shove: false, selectedNode: null };
+    selectedItem: null, hover: null, jumperStart: null, drag: null, highlight: null, saveText: '', cam: 'angled', pinnedItem: null, ratsnest: true, names: true, see: true, shove: false, selectedNode: null };
 
   const sc = await createScene({ canvas: $('gl'), lowfx: LOWFX });
   const factory = createPartFactory();
@@ -132,8 +132,8 @@ async function main() {
   const hoverRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 1.25, 28), new THREE.MeshBasicMaterial({ color: 0xffb454, toneMapped: false, side: THREE.DoubleSide }));
   hoverRing.visible = false;
   sc.layers.ghost.add(hoverRing);
-  const ratsGroup = new THREE.Group(), hlGroup = new THREE.Group();
-  sc.layers.overlay.add(ratsGroup, hlGroup);
+  const ratsGroup = new THREE.Group(), hlGroup = new THREE.Group(), tagGroup = new THREE.Group();
+  sc.layers.overlay.add(ratsGroup, hlGroup, tagGroup);
 
   const placeGroup = (g, origin, rot) => {
     const l = pageToLocal(origin.x, origin.y);
@@ -268,6 +268,18 @@ async function main() {
       const all = [...pts, ...tail.slice(1).map(p => ({ x: p.x, y: p.y, face: pts[pts.length - 1].face === face ? face : pts[pts.length - 1].face }))];
       if (all.length >= 2) sc.layers.wires.add(buildWire({ id: '__preview', gauge: router.gauge, color: router.color, points: all }, { ghost: true, open: true, earlier: state.wires }));
     }
+    // name tags: each wire's and jumper's id, staggered so none hides another, for the face being looked at
+    // (a selected one's always). The tag carries the wire's own colour.
+    clear(tagGroup);
+    tagGroup.visible = ui.names;
+    const tagged = [
+      ...state.wires.map(w0 => { const w = pv && pv.id === w0.id && pv.result.ok ? pv.result.wire : w0; return { id: w.id, color: w.color, points: w.points || [] }; }),
+      ...state.jumpers.map(j => ({ id: j.id, color: 'bare', points: jumperPath(index, j).map(p => ({ x: p.x, y: p.y, face: j.face ?? 'front' })) })),
+    ];
+    const colorOf = new Map(tagged.map(t => [t.id, t.color]));
+    for (const spot of placeWireTags(tagged)) {
+      if (spot.face === sc.face || ui.selectedWire === spot.id) tagGroup.add(buildWireTag(spot.id, spot, { selected: ui.selectedWire === spot.id, color: colorOf.get(spot.id) }));
+    }
     // ratsnest: what is still to connect, on the face being looked at
     clear(ratsGroup);
     ratsGroup.visible = ui.ratsnest;
@@ -326,6 +338,7 @@ async function main() {
     $('gl').style.cursor = ui.tool === 'select' ? 'default' : 'crosshair';
     $('toggle-ratsnest').setAttribute('aria-pressed', String(ui.ratsnest));
     $('toggle-see').setAttribute('aria-pressed', String(ui.see));
+    $('toggle-names').setAttribute('aria-pressed', String(ui.names));
     const pen = `<i class="swatch" style="background:#${WIRE_HEX[ui.color].toString(16).padStart(6, '0')}"></i> ${ui.color} · ${ui.gauge} AWG`;
     $('mode-chip').innerHTML = `<b>${{ select: 'SELECT', wire: 'WIRE', jumper: 'JUMPER' }[ui.tool] ?? ui.tool.toUpperCase()}</b><span class="pen">${ui.tool === 'jumper' ? 'click two holes, 4 apart at most' : ui.tool === 'select' ? 'drag a wire to move it' : 'click holes to route; Esc stops'}</span>${ui.shove ? '<b class="shove-on" data-testid="shove-on">SHOVE ON</b>' : ''}`;
     $('pen-chip').innerHTML = `<span id="pen-spool" data-testid="pen-spool">${spoolSvg(ui.color)}</span><span class="pen-text"><b>${ui.color}</b><span>${ui.gauge} AWG</span></span><i class="pen-line" style="height:${ui.gauge === 30 ? 2 : 4}px;background:#${WIRE_HEX[ui.color].toString(16).padStart(6, '0')}"></i>`;
@@ -770,7 +783,7 @@ async function main() {
   document.addEventListener('click', e => {
     if (lay.open && !e.target.closest('#layout-menu, #layout-btn')) closeLayoutMenu();
     if (dsg.open && !e.target.closest('#design-menu, #design-new-btn')) closeNewDesign();
-    const t = e.target.closest('[data-act],[data-cam],[data-face],#save,#undo,#redo,#zoom-in,#zoom-out,#zoom,#toggle-ratsnest,#toggle-see,#layout-btn,#design-open,#design-new-btn,#design-reload,#verify-btn');
+    const t = e.target.closest('[data-act],[data-cam],[data-face],#save,#undo,#redo,#zoom-in,#zoom-out,#zoom,#toggle-ratsnest,#toggle-see,#toggle-names,#layout-btn,#design-open,#design-new-btn,#design-reload,#verify-btn');
     if (!t) return;
     if (t.id === 'design-open') { openFile(); return; }
     if (t.id === 'design-new-btn') { if (dsg.open) closeNewDesign(); else openNewDesign(); return; }
@@ -778,6 +791,7 @@ async function main() {
     if (t.id === 'verify-btn') { if (vf.open) closeVerify(); else openVerify(); return; }
     if (t.id === 'layout-btn') { if (lay.open) closeLayoutMenu(); else openLayoutMenu(); return; }
     if (t.id === 'toggle-see') { ui.see = !ui.see; refresh3d(); refreshPanels(); return; }
+    if (t.id === 'toggle-names') { ui.names = !ui.names; refresh3d(); refreshPanels(); return; }
     if (t.id === 'toggle-ratsnest') { ui.ratsnest = !ui.ratsnest; refresh3d(); refreshPanels(); return; }
     if (t.id === 'save') { save(); return; }
     if (t.id === 'undo') { router.cancel(); store.undo(); refresh(); return; }
@@ -1120,6 +1134,7 @@ async function main() {
       case 'y': case 'Y': if (vf.open) closeVerify(); else openVerify(); break;
       case 'q': case 'Q': if (lay.prev) switchTo(lay.prev); else toast('No other layout to swap to yet'); break;
       case 't': case 'T': ui.see = !ui.see; refresh3d(); refreshPanels(); break;
+      case 'l': case 'L': ui.names = !ui.names; refresh3d(); refreshPanels(); break;
       case 'n': case 'N': ui.ratsnest = !ui.ratsnest; refresh3d(); refreshPanels(); break;
       case 'w': setTool('wire'); break;
       case 'j': setTool('jumper'); break;
@@ -1182,6 +1197,8 @@ async function main() {
     holeInfo: id => infoAt(index.byId(id)),
     router,
     partsLoaded: () => [...partGroups.keys()],
+    wireTags: () => ({ shown: tagGroup.visible, ids: tagGroup.children.map(c => c.userData.tagFor),
+      spots: tagGroup.children.map(c => ({ id: c.userData.tagFor, x: c.position.x, z: c.position.z, face: c.userData.face })) }),
     partModel: ref => partGroups.get(ref)?.userData.model ?? null,
     partColours: ref => partGroups.get(ref)?.userData.colours ?? [],
     // where a model's pin legs end, in footprint coordinates (the legs are the only geometry that reaches 3 mm below the board)

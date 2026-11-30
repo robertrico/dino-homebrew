@@ -175,3 +175,37 @@ export function buildRatsnest(items, face, { selectedId = null } = {}) {
   }
   return group;
 }
+
+// A name tag for a wire: a small dark pill with its id, always facing the camera, floating above the run
+// (below the card for a wire on the back). `selected` brightens it.
+const tagTextures = new Map();
+const hexOf = c => (WIRE_HEX[c] !== undefined ? `#${WIRE_HEX[c].toString(16).padStart(6, '0')}` : '#d6d9dd');      // a bare jumper is silver
+function tagTexture(text, selected, color) {
+  const key = `${text}|${selected ? 1 : 0}|${color}`;
+  if (!tagTextures.has(key)) {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = selected ? '#ffb454' : 'rgba(18,20,24,0.9)';
+    x.beginPath(); x.roundRect(2, 2, 156, 60, 16); x.fill();
+    x.strokeStyle = selected ? '#ffb454' : 'rgba(220,224,230,0.55)'; x.lineWidth = 3; x.stroke();
+    x.fillStyle = hexOf(color);                                    // the wire's own colour: this is a wire, not a part
+    x.beginPath(); x.roundRect(10, 12, 14, 40, 6); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.7)'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = selected ? '#1b1b1f' : '#f2f2ee';
+    x.font = '600 36px "DejaVu Sans Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, 94, 34);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    tagTextures.set(key, t);
+  }
+  return tagTextures.get(key);
+}
+export function buildWireTag(id, spot, { selected = false, color = 'bare' } = {}) {
+  const m = new THREE.SpriteMaterial({ map: tagTexture(id, selected, color), depthTest: false, transparent: true });
+  const s = new THREE.Sprite(m);
+  const p = L(spot);
+  s.position.set(p.x, spot.face === 'back' ? -2.6 : TOP + 2.6, p.z);
+  s.scale.set(4.0, 1.6, 1);
+  s.renderOrder = 20;
+  s.userData = { tagFor: id, face: spot.face };
+  return s;
+}

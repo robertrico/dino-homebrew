@@ -51,7 +51,7 @@ export function renderVerify(el, r, { checked = new Set(), project = null, layou
       <div class="vsub">None of these should beep</div><div data-testid="verify-nobeep">${beepItems.filter(b => b.not).map(row).join('') || '<div class="lmeta">Nothing to separate yet.</div>'}</div>
     </details>
     <h4>Solder order</h4>
-    <ol class="vorder" data-testid="verify-order">${r.order.map(o => `<li><span class="mono">${esc(o.id)}</span> <span class="lmeta">${esc(o.reason)}</span></li>`).join('') || '<li class="lmeta">No wires yet.</li>'}</ol>
+    <ol class="vorder" data-testid="verify-order">${r.order.map(o => `<li><span class="lmeta">${o.kind === 'jumper' ? 'Jumper' : 'Wire'}</span> <span class="mono">${esc(o.id)}</span> <span class="lmeta">${esc(o.reason)}</span></li>`).join('') || '<li class="lmeta">No wires yet.</li>'}</ol>
     <h4>Cut list</h4>
     <table class="vtab" data-testid="verify-cut"><tbody>${r.cut.map(c => `<tr><td class="mono">${esc(c.id)}</td><td>${esc(c.gauge ? `${c.gauge} AWG` : 'bare')}</td><td>${esc(c.color)}</td><td>${c.lengthMm ? `${c.lengthMm} mm` : '-'}</td><td class="lmeta">${esc(c.from)} &rarr; ${esc(c.to)}</td></tr>`).join('') || '<tr><td class="lmeta">No wires yet.</td></tr>'}</tbody></table>
     ${r.advisories.length ? `<h4>Advisories</h4><div data-testid="verify-advisories">${r.advisories.map(a => `<div class="vadv" data-code="${esc(a.code)}">${esc(a.message)}</div>`).join('')}</div>` : ''}`;

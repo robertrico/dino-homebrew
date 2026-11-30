@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../../src/holes.js';
-import { GAUGES, COLORS, TAIL_MM, routeL, validateWire, wireLength, validateJumper, jumperPath, crossingCounts, liftLevels } from '../../src/wires.js';
+import { GAUGES, COLORS, TAIL_MM, routeL, validateWire, wireLength, validateJumper, jumperPath, crossingCounts, liftLevels, wireLabelSpot, placeWireTags, TAG_W, TAG_H } from '../../src/wires.js';
 import { tiny } from './helpers.mjs';
 
 const idx = buildIndex(tiny().board);
@@ -269,4 +269,56 @@ test('laneMap: the opposite turn flips the order; with no turns, the earlier wir
   assert.equal(m.get('w2:1').lane, 1);
   const s = laneMap(idx, [lw('a', 'C3', 'C9'), lw('b', 'C5', 'C12')]);
   assert.deepEqual([s.get('a:0').lane, s.get('b:0').lane], [0, 1]);
+});
+
+// where a wire's name tag goes: the middle of its longest run on one face
+const xy = (x, y, face = 'front') => ({ x, y, face });
+
+test('wireLabelSpot: the middle of the longest straight run, on that run\'s face', () => {
+  const w = { id: 'w1', points: [xy(0, 0), xy(10, 0), xy(10, 4)] };
+  assert.deepEqual(wireLabelSpot(w), { x: 5, y: 0, face: 'front' });
+});
+
+test('wireLabelSpot: runs on another face are not mixed in; a face change is not a run', () => {
+  const w = { id: 'w2', points: [xy(0, 0), xy(3, 0), xy(3, 0, 'back'), xy(3, 20, 'back')] };
+  assert.deepEqual(wireLabelSpot(w), { x: 3, y: 10, face: 'back' });
+});
+
+test('wireLabelSpot: a wire with no run has no spot, and ties go to the first run', () => {
+  assert.equal(wireLabelSpot({ id: 'w3', points: [xy(1, 1), xy(1, 1, 'back')] }), null);
+  assert.equal(wireLabelSpot({ id: 'w4', points: [] }), null);
+  assert.deepEqual(wireLabelSpot({ id: 'w5', points: [xy(0, 0), xy(4, 0), xy(4, 4)] }), { x: 2, y: 0, face: 'front' });
+});
+
+// name tags must not sit on top of each other: eight wires side by side (2.54 mm apart) all want the middle
+const rack = n => Array.from({ length: n }, (_, i) => ({ id: `w${40 + i}`, points: [xy(10 + i * 2.54, 0), xy(10 + i * 2.54, 16)] }));
+const overlap = (a, b) => a.face === b.face && Math.abs(a.x - b.x) < TAG_W && Math.abs(a.y - b.y) < TAG_H;
+
+test('placeWireTags: eight parallel wires get eight tags and no two overlap', () => {
+  const tags = placeWireTags(rack(8));
+  assert.equal(tags.length, 8);
+  for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) assert.ok(!overlap(tags[i], tags[j]), `${tags[i].id} and ${tags[j].id} overlap`);
+});
+
+test('placeWireTags: every tag sits on its own wire (within the run)', () => {
+  for (const t of placeWireTags(rack(8))) {
+    const w = rack(8).find(q => q.id === t.id);
+    assert.ok(Math.abs(t.x - w.points[0].x) < 1e-9 && t.y >= 0 && t.y <= 16, `${t.id} is off its wire`);
+  }
+});
+
+test('placeWireTags: a lone wire takes the middle, as wireLabelSpot says', () => {
+  const [w] = rack(1);
+  const [t] = placeWireTags([w]);
+  assert.deepEqual({ x: t.x, y: t.y, face: t.face }, wireLabelSpot(w));
+});
+
+test('placeWireTags: tags on the two faces do not push each other, wires with no run have none', () => {
+  const a = { id: 'a', points: [xy(0, 0), xy(0, 10)] }, b = { id: 'b', points: [xy(1, 0, 'back'), xy(1, 10, 'back')] };
+  const t = placeWireTags([a, b, { id: 'c', points: [xy(5, 5), xy(5, 5, 'back')] }]);
+  assert.deepEqual(t.map(q => [q.id, q.y]), [['a', 5], ['b', 5]]);
+});
+
+test('placeWireTags: the same wires always give the same tags', () => {
+  assert.deepEqual(placeWireTags(rack(8)), placeWireTags(rack(8)));
 });

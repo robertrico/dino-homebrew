@@ -235,7 +235,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 .ps .bar .lay { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1560px) { .ps .bar .model { display: none; } }
 @media (max-width: 1480px) { .ps .bar .btn .key, .ps .bar .seg .key { display: none; } }
-@media (max-width: 1360px) {
+@media (max-width: 1400px) {
   .ps .bar .lbl-design { display: none; }
   .ps .bar { gap: 7px; }
   .ps .btn { padding: 0 9px; }
