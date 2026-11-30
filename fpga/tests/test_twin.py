@@ -12,7 +12,8 @@ The FPGA twin must be the drawing, pin for pin, for the mainboard:
 
 The peripheral cards are not tested here, nor combined with the mainboard: with
 the machine on a PCB, each card is its own project and is checked on its own
-(test_serial_card.py, test_bus_gen.py, test_proto_card.py). The generators that
+(peripherals/<card>/tests, dino_bus/tests; a design on the Proto card is hosted
+by test_proto_top.py). The generators that
 seat cards in the twin's slots are still there (fpga_slots_gen.py); only the
 whole-system card-combination tests were retired (Rico, 2026-11-30).
 """
