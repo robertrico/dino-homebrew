@@ -63,7 +63,7 @@ def test_the_generated_card_has_the_proto_chips_and_the_uart_and_the_two_serial_
 
 def test_the_slot_table_builds_with_the_card_in_j2_and_sout_driven_by_it():
     import fpga_slots_gen
-    v = fpga_slots_gen.system({'J1': 'dino_io', 'J2': NAME, 'J3': 'deadbeef_card'})
+    v = fpga_slots_gen.system({'J1': 'dino_proto_io', 'J2': NAME, 'J3': 'deadbeef_card'})
     assert f'{NAME} j2' in v and '.io_SIN_xo(sin)' in v and 'assign sout = j2_io_SOUT' in v
 
 
@@ -121,7 +121,7 @@ def test_every_serial_image_the_netsim_suite_skips_is_either_in_the_rows_or_name
                     reason='builds the twin with Verilator (~3 min): DINO_TWIN_BUILD=1')
 def test_the_quick_serial_images_run_on_the_built_twin():
     d = tempfile.mkdtemp()
-    twin = suite.build(1, {'J1': 'dino_io', 'J2': NAME, 'J3': 'deadbeef_card'}, out_dir=d)
+    twin = suite.build(1, {'J1': 'dino_proto_io', 'J2': NAME, 'J3': 'deadbeef_card'}, out_dir=d)
     for r in SERIAL_QUICK:
         row_ = [x for x in suite.SERIAL_RUNS if x['img'] == r][0]
         ob, so, _ = suite.serial_expect(row_)

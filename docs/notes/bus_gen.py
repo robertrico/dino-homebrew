@@ -17,16 +17,11 @@ One pin table, BUS, is the source of truth. From it:
                                    J1-J8 sockets bussed on global labels;
                                    U78 ('04) buffers ~{CLK} into CLK_B;
                                    spare pins no-connected
-  peripherals/dino_io/             card zero as its own project: the old
-                                   Input sheet, refs unchanged, plus edge
-                                   connector J1
 
-and on the core: `input.kicad_sch` is removed, `input_output.kicad_sch`
-becomes `front_panel.kicad_sch`, the root sheet follows.
-
-Proof (test_bus_gen.py): core and card netlists joined through the slot-0
-pin numbers partition every pre-existing pin exactly as the core's
-netlist did before the split.
+Card zero (the DIP switch card) was split out of the core's Input sheet here
+on 2026-09-12 and lives on as peripherals/dino_proto_io, drawn on the Proto
+card; the one-time split, its edge refresh and the netlist-partition proof
+went with the old dino_io project (2026-11-30, git history).
 
 Rails on the sockets are global labels named like the power nets; KiCad
 merges them by name. Every generated uuid is uuid5 of its role, so a
@@ -68,10 +63,6 @@ def _kind(n):
 
 BUS = [(i + 1, n, _kind(n)) for i, n in enumerate(_FRONT + _BACK)]
 assert len(BUS) == 50
-
-# what card zero takes off the edge (netlist-extracted from input.kicad_sch)
-CARD_ZERO_TAKES = {"~{IO_RD_Q}", "M11", "M12", "M13", "+5V", "GND"} | \
-                  {f"W{i}" for i in range(8)}
 
 LIB = "dino_bus"
 SOCKET, EDGE = "DINO_BUS_SOCKET", "DINO_BUS_EDGE"
@@ -367,48 +358,6 @@ def edge_marks(ref, x, y, project, takes=None):
     return out
 
 
-def refresh_card_zero_edge(repo):
-    """Re-mark card zero's J1 from the current BUS table. The card was split
-    out 2026-09-12 and split_card_zero runs once; when the pinout moved
-    (2026-10-29: CLK_B to pin 1, GND to 17) its edge kept the old one. Every
-    mark is found by its generated uuid and rewritten in place, so a rerun
-    is byte-identical. Returns whether the file changed."""
-    path = os.path.join(repo, "peripherals", CARD, CARD + ".kicad_sch")
-    if not os.path.exists(path):
-        return False
-    with open(path) as f:
-        src = f.read()
-    txt = src
-    first = None
-    for pin, _n, _k in BUS:
-        for kind, key in (("global_label", f"{CARD}/J1/label/{pin}"),
-                          ("no_connect", f"{CARD}/J1/nc/{pin}")):
-            m = re.search(r"\t\(%s\b.*\n(?:\t\t.*\n)*?\t\t\(uuid \"%s\"\)\n(?:\t\t.*\n)*?\t\)\n"
-                          % (kind, uid(key)), txt)
-            if m:
-                first = m.start() if first is None else min(first, m.start())
-                txt = txt[:m.start()] + txt[m.end():]
-    if first is None:
-        raise SystemExit(f"{path}: no generated J1 marks found")
-    # the embedded edge symbol carries pin types from the same table: GND's
-    # power_out pin moved too, so it is re-embedded from the library
-    with open(os.path.join(repo, LIB, LIB + ".kicad_sym")) as f:
-        blk = _extract(f.read(), EDGE).replace(f'(symbol "{EDGE}"', f'(symbol "{LIB}:{EDGE}"', 1)
-    blk = "\n".join("\t" + l if l else l for l in blk.splitlines()) + "\n"
-    head = f'\t\t(symbol "{LIB}:{EDGE}"\n'
-    i = txt.index(head)
-    j = txt.index("\n\t\t)\n", i) + len("\n\t\t)\n")
-    first += len(blk) - (j - i) if first > i else 0
-    txt = txt[:i] + blk + txt[j:]
-    marks = edge_marks("J1", CARD_J1_AT[0], CARD_J1_AT[1], CARD, CARD_ZERO_TAKES)
-    txt = txt[:first] + marks + txt[first:]
-    if txt == src:
-        return False
-    with open(path, "w") as f:
-        f.write(txt)
-    return True
-
-
 # --- the core's bus sheet -------------------------------------------------------
 
 BUS_SHEET = "peripheral_bus.kicad_sch"
@@ -533,154 +482,12 @@ def add_bus_sheet(repo):
     return True
 
 
-# --- card zero: dino_io ---------------------------------------------------------
-
-CARD = "dino_io"
-OLD_INPUT = "input.kicad_sch"
-OLD_INPUT_BLOCK_UUID = "eeb646fc-821f-4891-aade-9ed05142e1ec"
-CARD_J1_AT = (215.9, 101.6)          # on the 1.27 grid: 170 x 80
-
-
-def _drop_sheet_block(root, file):
-    hit = root.find(f'"{file}"')
-    if hit < 0:
-        return root
-    start = root.rfind("\n\t(sheet\n", 0, hit) + 1
-    end = root.index("\n\t)\n", hit) + len("\n\t)\n")
-    return root[:start] + root[end:]
-
-
-def split_card_zero(repo):
-    core = os.path.join(repo, "dino_v0_0_2")
-    card = os.path.join(repo, "peripherals", CARD)
-    src_path = os.path.join(core, OLD_INPUT)
-    if os.path.exists(card) or not os.path.exists(src_path):
-        return False
-    os.makedirs(card)
-    with open(src_path) as f:
-        src = f.read()
-    new_uuid = uid(CARD, "root")
-    path = f"/{new_uuid}"
-    # transplant: new file identity, new project identity, same parts
-    txt = re.sub(r'\(uuid "[^"]+"\)\n\t\(paper', f'(uuid "{new_uuid}")\n\t(paper', src, count=1)
-    txt = txt.replace('(project "dino_v0_0_2"', f'(project "{CARD}"')
-    txt = re.sub(r'\(path "/%s/%s"' % (psg.ROOT_UUID, OLD_INPUT_BLOCK_UUID),
-                 f'(path "{path}"', txt)
-    txt = txt.replace('(title "Dino v0.0.3")', '(title "DINO card zero: DIP switch")', 1)
-    # the edge connector, its lib symbol, and its labels
-    with open(os.path.join(repo, LIB, LIB + ".kicad_sym")) as f:
-        sym = f.read()
-    blk = _extract(sym, EDGE).replace(f'(symbol "{EDGE}"', f'(symbol "{LIB}:{EDGE}"', 1)
-    blk = "\n".join("\t" + l if l else l for l in blk.splitlines()) + "\n"
-    txt = txt.replace("\t(lib_symbols\n", "\t(lib_symbols\n" + blk, 1)
-    conn = connector("J1", EDGE, CARD_J1_AT[0], CARD_J1_AT[1], path, CARD, takes=CARD_ZERO_TAKES)
-    note = psg.text(
-        "CARD ZERO -- the DIP switch, slot 0 (0x4000-0x47FF). Split out of dino_v0_0_2 2026-09-12;\n"
-        "references unchanged (U76, SWITCH-GATE1, SW1, R17-R24, C48, C81) so PHASE_E.md still reads.\n"
-        "Takes off the bus: ~{IO_RD_Q}, M11-M13, W0-7, +5V, GND. Gives back nothing (CARD-2).\n"
-        "Slot decode is U76 on M11-M13, enabled by ~{IO_RD_Q} as built. +/-12V draw: none.",
-        15.24, 30)
-    # the Input sheet has no embedded_fonts line; insert before the final ")"
-    txt = txt.rstrip()
-    assert txt.endswith(")")
-    txt = txt[:-1].rstrip("\n") + "\n" + conn + note + ")\n"
-    with open(os.path.join(card, CARD + ".kicad_sch"), "w") as f:
-        f.write(txt)
-    # project file: the serial card's, renamed, exclusions cleared
-    with open(os.path.join(repo, "peripherals", "dino_proto", "dino_proto.kicad_pro")) as f:
-        pro = json.load(f)
-    pro["meta"]["filename"] = CARD + ".kicad_pro"
-    pro["sheets"] = [[new_uuid, "Root"]]
-    pro.setdefault("erc", {})["erc_exclusions"] = []
-    with open(os.path.join(card, CARD + ".kicad_pro"), "w") as f:
-        json.dump(pro, f, indent=2)
-        f.write("\n")
-    with open(os.path.join(card, "sym-lib-table"), "w") as f:
-        f.write("(sym_lib_table\n\t(version 7)\n)\n")
-    with open(os.path.join(card, "fp-lib-table"), "w") as f:
-        f.write("(fp_lib_table\n\t(version 7)\n)\n")
-    _add_lib_row(os.path.join(card, "sym-lib-table"), "sym", LIB,
-                 f"${{KIPRJMOD}}/../../{LIB}/{LIB}.kicad_sym")
-    _add_lib_row(os.path.join(card, "sym-lib-table"), "sym", "dino",
-                 "${KIPRJMOD}/../../dino_v0_0_2/dino_v0_0_2.kicad_sym")
-    _add_lib_row(os.path.join(card, "fp-lib-table"), "fp", LIB,
-                 f"${{KIPRJMOD}}/../../{LIB}/{LIB}.pretty")
-    # and the core lets go of it
-    os.remove(src_path)
-    root_path = os.path.join(core, "dino_v0_0_2.kicad_sch")
-    with open(root_path) as f:
-        root = f.read()
-    with open(root_path, "w") as f:
-        f.write(_drop_sheet_block(root, OLD_INPUT))
-    return True
-
-
-def rename_front_panel(core):
-    old, new = os.path.join(core, "input_output.kicad_sch"), os.path.join(core, "front_panel.kicad_sch")
-    if not os.path.exists(old):
-        return False
-    os.rename(old, new)
-    root_path = os.path.join(core, "dino_v0_0_2.kicad_sch")
-    with open(root_path) as f:
-        root = f.read()
-    root = root.replace('(property "Sheetfile" "input_output.kicad_sch"',
-                        '(property "Sheetfile" "front_panel.kicad_sch"')
-    root = root.replace('(property "Sheetname" "Output"', '(property "Sheetname" "Front Panel"')
-    with open(root_path, "w") as f:
-        f.write(root)
-    return True
-
-
-# --- proof --------------------------------------------------------------------
-
-def flatten(core_nets, cards):
-    """Partition of (ref, pin) across the core and the cards, joined through
-    the slot pin numbers. `cards`: {slot: nets}. Every card ref is renamed
-    '<ref>@card' (or '<ref>@card<slot>' when several) so it cannot collide
-    with a core ref: the core's J1, and since 2026-10-06 the ALU board's U76
-    ('157) against card zero's U76 ('138)."""
-    parent = {}
-
-    def find(a):
-        parent.setdefault(a, a)
-        while parent[a] != a:
-            parent[a] = parent[parent[a]]
-            a = parent[a]
-        return a
-
-    def union(a, b):
-        parent[find(a)] = find(b)
-
-    for pins in core_nets.values():
-        pins = list(pins)
-        find(pins[0])                      # a single-pin net is still a net
-        for p in pins[1:]:
-            union(pins[0], p)
-    for slot, nets in cards.items():
-        sfx = "@card" if len(cards) == 1 else f"@card{slot}"
-        tag = "J1" + sfx
-        for pins in nets.values():
-            pins = [(r + sfx, p) for r, p in pins]
-            find(pins[0])
-            for p in pins[1:]:
-                union(pins[0], p)
-        for pin, _, _ in BUS:
-            union((f"J{slot + 1}", str(pin)), (tag, str(pin)))
-    groups = {}
-    for a in list(parent):
-        groups.setdefault(find(a), set()).add(a)
-    return {frozenset(g) for g in groups.values()}
-
-
 # --- the pass -------------------------------------------------------------------
 
 def run(repo):
     write_library(repo)
     core = os.path.join(repo, "dino_v0_0_2")
-    out = {"bus_sheet": add_bus_sheet(repo),
-           "card_zero": split_card_zero(repo),
-           "front_panel": rename_front_panel(core),
-           "card_zero_edge": refresh_card_zero_edge(repo)}
+    out = {"bus_sheet": add_bus_sheet(repo)}
     # RESET_B, ~{IO_WR}, ~{IO_SEL} lived on the Memory sheet alone until the
     # bus sheet named them too; they are cross-sheet now and must go global
     out["globalised"] = globalise(core)

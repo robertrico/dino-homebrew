@@ -38,8 +38,9 @@ import fpga_twin_gen as g  # noqa: E402
 # THE SLOT TABLE. A slot is a position, not an address: the card's own '138
 # picks its window (fpga_cards.CARDS[...]['window']).
 SLOTS = {
-    'J1': 'dino_io',          # card 0: DIP switch, 0x4000
-    'J3': 'deadbeef_card',    # card 2: RTL, 0x5000
+    'J1': 'dino_proto_io',       # card 0: DIP switch on the Proto card, 0x4000
+    'J2': 'dino_proto_serial',   # card 1: the serial design on the Proto card, 0x4800
+    'J3': 'deadbeef_card',       # card 2: RTL, 0x5000
 }
 
 SYSTEM_OUTPUTS = {'sout': "1'b1"}     # an idle serial line with no card

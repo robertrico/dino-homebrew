@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""bus_gen.py: the peripheral bus, drawn. PERIPHERAL_BUS.md sections 1-3.
+"""bus_gen.py: the peripheral bus library. PERIPHERAL_BUS.md sections 1-3.
 
-  * `dino_bus/`           generated library: the 50-pin symbol (socket and
-                          edge flavours) and two footprints
-  * core                  `peripheral_bus.kicad_sch`: J1-J8 sockets, one
-                          '04 section for CLK_B; `input.kicad_sch` leaves;
-                          `input_output.kicad_sch` -> `front_panel.kicad_sch`
-  * `peripherals/dino_io/` card zero, its own project, the old Input sheet
-                          plus edge connector J1
+  * `dino_bus/`  generated library: the 50-pin symbol (socket and edge
+                 flavours) and two footprints, from one pin table, BUS
+  * core         `peripheral_bus.kicad_sch`: J1-J8 sockets, one '04 section
+                 for CLK_B
 
-The proof is electrical: core and card netlists, joined through the slot-0
-pin numbers, must partition every pre-existing pin exactly as the core's
-netlist did before the split. Nothing else counts.
+(The card-zero split and its netlist-partition proof left with the old
+dino_io project, 2026-11-30.)
 """
 import json
 import os
@@ -34,11 +30,10 @@ HAVE_KICAD = os.path.exists(KICAD_CLI)
 
 
 def copy_repo(dst):
-    """Enough of the repo for the generators: the core project and, if the
-    split already happened on disk, the card and the library."""
+    """Enough of the repo for the generators: the core project, the library and the Proto card."""
     shutil.copytree(CORE, os.path.join(dst, "dino_v0_0_2"),
                     ignore=shutil.ignore_patterns("*-backups", "_autosave-*", "*.lck"))
-    for src, d in (("peripherals/dino_io", "peripherals/dino_io"), ("dino_bus", "dino_bus"), ("peripherals/dino_proto", "peripherals/dino_proto")):
+    for src, d in (("dino_bus", "dino_bus"), ("peripherals/dino_proto", "peripherals/dino_proto")):
         if os.path.exists(os.path.join(REPO, src)):
             shutil.copytree(os.path.join(REPO, src), os.path.join(dst, d),
                             ignore=shutil.ignore_patterns("*-backups", "_autosave-*", "*.lck"))

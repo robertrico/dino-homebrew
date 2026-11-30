@@ -2,7 +2,7 @@
 """Every runnable image on the FPGA twin, simulated, against the oracle.
 
     python3 fpga/generators/fpga_twin_suite.py [--seeds N] [--only PROG_x] [--cards] [--serial]
-                                               [--slots J1=dino_io,J2=dino_proto_serial,...]
+                                               [--slots J1=dino_proto_io,J2=dino_proto_serial,...]
 
 The twin is built for the slot table (fpga_slots_gen.SLOTS: card zero in
 J1, the DEADBEEF card in J3; --slots seats another, e.g. the serial design on
@@ -262,7 +262,7 @@ def main(argv):
         return 0
     if '--serial' in argv:
         if 'dino_proto_serial' not in slots.values():
-            raise SystemExit('--serial needs a serial card seated: --slots J1=dino_io,J2=dino_proto_serial')
+            raise SystemExit('--serial needs a serial card seated: --slots J1=dino_proto_io,J2=dino_proto_serial')
         fails = serial_runs(build(1, slots), only)
         print(f'{fails} failing run(s)')
         return fails
@@ -285,6 +285,9 @@ def main(argv):
         print(f'{stem:18s} want 0x{want:02X}   ' + '  '.join(results[stem]))
     for stem, why in skipped:
         print(f'{stem:18s} not run: {why}')
+    if only is None and 'dino_proto_serial' in slots.values():
+        print('-- serial and interrupt images, with a host-side serial line (--serial):')
+        fails += serial_runs(twin)
     print(f'{fails} failing run(s)')
     return fails
 

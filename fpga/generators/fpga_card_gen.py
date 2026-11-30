@@ -3,7 +3,7 @@
 
     python3 fpga/generators/fpga_card_gen.py <card> [--seed N]
 
-<card> is a 'kicad' entry of fpga_cards.CARDS (dino_io, dino_proto_serial, ...).
+<card> is a 'kicad' entry of fpga_cards.CARDS (dino_proto_io, dino_proto_serial, ...).
 Reads that project's netlist and nothing else, and writes
 fpga/gen/<card>.v: the card's chips, one instance each by pin number, and
 the 37 contract pins of the edge (fpga_twin_gen.py docstring).

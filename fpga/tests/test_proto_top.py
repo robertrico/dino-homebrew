@@ -131,5 +131,5 @@ def test_the_registry_entry_generates_a_card_with_the_hosts_chips_and_the_slot_s
     _, _, d = real
     info = fpga_card_gen.generate('dino_proto_io', out_dir=d)
     assert set(info['chips']) == {'U1', 'U2', 'U3', 'U4', 'U5'}                # only the Proto card's chips: the guest adds none
-    assert fpga_cards.CARDS['dino_proto_io']['window'] == fpga_cards.CARDS['dino_io']['window']
+    assert fpga_cards.CARDS['dino_proto_io']['window'] == 0                     # card zero answers 0x4000
     assert fpga_cards.CARDS['dino_proto_io']['shunts'] == [('JP1', '1', '2')]          # slot 0; JP2/JP3 open

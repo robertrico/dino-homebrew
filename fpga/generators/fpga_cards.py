@@ -34,15 +34,6 @@ def _dip(offset, ctx):
 
 
 CARDS = {
-    'dino_io': {
-        'kind': 'kicad', 'sch': 'peripherals/dino_io/dino_io.kicad_sch', 'window': 0,
-        'io_in': [('SW1', str(i + 1), f'io_SW{i}') for i in range(8)],
-        'io_out': [],
-        'bind': {**{f'io_SW{i}_xo': "1'b0" for i in range(8)},
-                 **{f'io_SW{i}_xe': f'sw_closed[{i}]' for i in range(8)}},
-        'outputs': {},
-        'oracle': _dip,
-    },
     # dino_proto_io drawn on the Proto card: the card's own netlist hosts it (fpga_proto_top.py).
     # The switch bank (with its pull-ups) sits on CD0-7, the card's data pads on J5; the card's own
     # '245 carries them to W. The guest straps DIR low (JP2.2 to GND: B->A always, so the '245 never

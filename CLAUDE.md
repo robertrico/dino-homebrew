@@ -326,8 +326,10 @@ through the transparent '373s). All 15 `src=ROM` rows carry `mux_pc=True`.
 **Memory map.** ROM 0x0000-0x3FFF (`U24`), I/O window 0x4000-0x7FFF
 (`U74` '00 + `U75` '32 on the memory board; eight 2K slots decoded on
 M11-M13), RAM 0x8000-0xFFFF (`U26`). Card 0 = the DIP switch at 0x4000
-(`peripherals/dino_io/`'s `U76` '138 -- not the ALU board's `U76` '157). Card 1 = the serial card at 0x4800 (`U101` '138, `U102`
-'245, `U103` PC16550D, `U105` '244; the KiCad design is retired, in git history), 9600 8N1, 3.6864 MHz can.
+(`peripherals/dino_proto_io/`, drawn on the Proto card: its `U1` '138 decodes the slot and its `U3` '245 carries the switches, DIR strapped low,
+enabled by `~CARD_RD`). Card 1 = the serial card at 0x4800 (breadboard: `U101` '138, `U102`
+'245, `U103` PC16550D, `U105` '244; that KiCad design is retired, in git history; the rebuild on the Proto card is
+`peripherals/dino_proto_serial/`), 9600 8N1, 3.6864 MHz can.
 `U105` (enables grounded) buffers the slot's control lines at the UART
 (netlist 2026-11-28): `M0-M2` 2/4/6 -> 18/16/14 -> `U103.28/.27/.26` (`SA0-SA2`),
 `~IO_RD_Q` 11 -> 9 -> `U103.21` (`~SER_RD`), `~IO_WR` (`U75.6`) 13 -> 7 ->
@@ -586,14 +588,14 @@ and on the ECP5-5G Versa. Logic, not timing: zero-delay gates, one-tick
 registered memory and '245 data. The mainboard's J1-J8 are eight copies of
 one card API (the 37 non-rail pins of `bus_gen.BUS`, `eP_S_xo/_xe` in,
 `_do/_de` out; `fpga_twin_gen.py` docstring); `fpga_slots_gen.SLOTS` seats
-J1 card zero (DIP), J2 the serial card, J3 the DEADBEEF card (RTL, window 2,
-0x5000). Every card's edge comes from its `DINO_BUS_EDGE` by pin: card
-zero's J1, the serial card's J2 (drawn 2026-10-30 through Konnect: netlist
-otherwise unchanged, ERC 34 -> 3 items, the 3 pre-existing warnings).
+J1 `dino_proto_io` (card zero, DIP), J2 `dino_proto_serial`, J3 the DEADBEEF card (RTL, window 2,
+0x5000). A card drawn on the Proto card is merged with the Proto card's own netlist
+(`fpga/generators/fpga_proto_top.py`: guest pad `J6.5` = host connector J6 pin 5) and its edge comes from the
+host's `DINO_BUS_EDGE` by pin.
 A hand-written card starts from `fpga/cards/proto_card.v`: '138 on M11-M13
 enabled by `~{IO_SEL}`, W driven only on `~{IO_RD_Q}` (PHASE_G's rule).
 
-    make fpga-twin                    # every image, 3 seeds, vs the oracle
+    make fpga-twin                    # every image, 3 seeds, vs the oracle; then the serial and interrupt images
     make -C fpga bit IMAGE=basic      # Versa bitstream; prog loads it
 
 **FACT (2026-10-30):** `make fpga-twin`: 44 images x 3 seeds, 132/132 match
@@ -614,11 +616,24 @@ more. After it, on the Versa with the slot table: `PROG_deadbeef` `0x5A`
 (card 2 answering through J3; Rico read the LEDs). Versa LEDs read OB
 bit 7 on D25; DIPs are SW1, bit 7 on H2.
 
+**FACT (2026-11-30):** the twin's default slot table is now the two designs
+on the Proto card plus the DEADBEEF card (`dino_io`, the old card zero, is
+deleted). `python3 fpga/generators/fpga_twin_suite.py --seeds 1` (what
+`make fpga-twin` runs): every oracled image matches, then the serial and
+interrupt images with a host-side serial line (22 rows: sertx, serid,
+serlsr, serrx, imon, basic, intmask, inthalt, intflags, intcount, intaddr,
+intser, ...) all pass, 0 failing, contention 0. Interrupt rows are
+UNORACLED: a pass means the run matches the image's asm header, not the
+oracle. The twin is logic only, so it says nothing for or against the
+`SERIAL_RX_A0` analog fault. A '245 enabled by `~CARD_SEL` on card zero drove
+`CD0-7` high into closed switches on every write to the window (twin:
+contention); `dino_proto_io` straps DIR low and enables it from `~CARD_RD`.
+
 **FACT (2026-11-30):** `pytest` from the repo root (the whole host suite,
-nothing ignored, Python 3.14 + pytest, `~/.venvs/dino-cad`): 884 passed, 4
-failed, 12m36 after the tests moved out of `docs/notes` (910 passed before
-the serial card's own 26 tests were retired; 966 before the
-card-combination tests were retired that day). The four failures all predate that move: `test_case_gen.py`
+nothing ignored, Python 3.14 + pytest, `~/.venvs/dino-cad`): 908 passed, 1
+skipped, 4 failed, 12m42 after the tests moved out of `docs/notes` and the
+Proto-card twin tests went in (910 passed before the serial card's own 26 tests
+were retired; 966 before the card-combination tests were retired that day). The four failures all predate that move: `test_case_gen.py`
 (`test_brand_panel_matches_the_case_panel`, `test_parted_for_glue`) and
 `test_proto_card.py` (`test_routed_board_is_drc_silent_and_complete`: the
 stroke of Rico's TrueType text block, red until that text changes;
