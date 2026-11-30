@@ -6,7 +6,7 @@
   * core                  `peripheral_bus.kicad_sch`: J1-J8 sockets, one
                           '04 section for CLK_B; `input.kicad_sch` leaves;
                           `input_output.kicad_sch` -> `front_panel.kicad_sch`
-  * `dino_io/`            card zero, its own project, the old Input sheet
+  * `peripherals/dino_io/` card zero, its own project, the old Input sheet
                           plus edge connector J1
 
 The proof is electrical: core and card netlists, joined through the slot-0
@@ -38,9 +38,9 @@ def copy_repo(dst):
     split already happened on disk, the card and the library."""
     shutil.copytree(CORE, os.path.join(dst, "dino_v0_0_2"),
                     ignore=shutil.ignore_patterns("*-backups", "_autosave-*", "*.lck"))
-    for d in ("dino_io", "dino_bus", "dino_serial"):
-        if os.path.exists(os.path.join(REPO, d)):
-            shutil.copytree(os.path.join(REPO, d), os.path.join(dst, d),
+    for src, d in (("peripherals/dino_io", "peripherals/dino_io"), ("dino_bus", "dino_bus"), ("peripherals/dino_serial", "peripherals/dino_serial")):
+        if os.path.exists(os.path.join(REPO, src)):
+            shutil.copytree(os.path.join(REPO, src), os.path.join(dst, d),
                             ignore=shutil.ignore_patterns("*-backups", "_autosave-*", "*.lck"))
 
 
@@ -189,7 +189,7 @@ class TestSplit(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp()
         copy_repo(cls.tmp)
         cls.core = os.path.join(cls.tmp, "dino_v0_0_2")
-        cls.card = os.path.join(cls.tmp, "dino_io")
+        cls.card = os.path.join(cls.tmp, "peripherals", "dino_io")
         cls.before = netlist(cls.core, "dino_v0_0_2")
         cls.report = bg.run(cls.tmp)
         cls.core_after = netlist(cls.core, "dino_v0_0_2")

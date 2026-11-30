@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Phase G, step 1 -- the PAPER WITNESS for the serial card schematic.
-Run: python3 test_serial_card.py            (checks dino_serial/dino_serial.kicad_sch)
+Run: python3 test_serial_card.py            (checks peripherals/dino_serial/dino_serial.kicad_sch)
      DINO_SERIAL_SCH=<path> python3 test_serial_card.py   (check another file)
 
 Every assertion here is `.git/sdd/PHASE_G.md` SECTION 1, line for line,
@@ -34,7 +34,7 @@ from kicad_netlist import build_report, parse, tokenize, children, child  # noqa
 from kicad_contracts import alias_splits, _PIN_LINE  # noqa: E402
 
 SCH = os.environ.get("DINO_SERIAL_SCH") or os.path.normpath(
-    os.path.join(HERE, "..", "..", "dino_serial", "dino_serial.kicad_sch"))
+    os.path.join(HERE, "..", "..", "peripherals", "dino_serial", "dino_serial.kicad_sch"))
 
 # SECTION 1 -- the edge. Spelled exactly as dino_v0_0_2/*.kicad_sch spells
 # them (grep-verified 2026-09-01: every one of these appears as a (label ..)

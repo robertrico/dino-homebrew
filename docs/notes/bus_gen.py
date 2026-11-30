@@ -17,7 +17,7 @@ One pin table, BUS, is the source of truth. From it:
                                    J1-J8 sockets bussed on global labels;
                                    U78 ('04) buffers ~{CLK} into CLK_B;
                                    spare pins no-connected
-  dino_io/                         card zero as its own project: the old
+  peripherals/dino_io/             card zero as its own project: the old
                                    Input sheet, refs unchanged, plus edge
                                    connector J1
 
@@ -353,7 +353,7 @@ def refresh_card_zero_edge(repo):
     (2026-10-29: CLK_B to pin 1, GND to 17) its edge kept the old one. Every
     mark is found by its generated uuid and rewritten in place, so a rerun
     is byte-identical. Returns whether the file changed."""
-    path = os.path.join(repo, CARD, CARD + ".kicad_sch")
+    path = os.path.join(repo, "peripherals", CARD, CARD + ".kicad_sch")
     if not os.path.exists(path):
         return False
     with open(path) as f:
@@ -532,7 +532,7 @@ def _drop_sheet_block(root, file):
 
 def split_card_zero(repo):
     core = os.path.join(repo, "dino_v0_0_2")
-    card = os.path.join(repo, CARD)
+    card = os.path.join(repo, "peripherals", CARD)
     src_path = os.path.join(core, OLD_INPUT)
     if os.path.exists(card) or not os.path.exists(src_path):
         return False
@@ -567,7 +567,7 @@ def split_card_zero(repo):
     with open(os.path.join(card, CARD + ".kicad_sch"), "w") as f:
         f.write(txt)
     # project file: the serial card's, renamed, exclusions cleared
-    with open(os.path.join(repo, "dino_serial", "dino_serial.kicad_pro")) as f:
+    with open(os.path.join(repo, "peripherals", "dino_serial", "dino_serial.kicad_pro")) as f:
         pro = json.load(f)
     pro["meta"]["filename"] = CARD + ".kicad_pro"
     pro["sheets"] = [[new_uuid, "Root"]]
@@ -580,11 +580,11 @@ def split_card_zero(repo):
     with open(os.path.join(card, "fp-lib-table"), "w") as f:
         f.write("(fp_lib_table\n\t(version 7)\n)\n")
     _add_lib_row(os.path.join(card, "sym-lib-table"), "sym", LIB,
-                 f"${{KIPRJMOD}}/../{LIB}/{LIB}.kicad_sym")
+                 f"${{KIPRJMOD}}/../../{LIB}/{LIB}.kicad_sym")
     _add_lib_row(os.path.join(card, "sym-lib-table"), "sym", "dino",
-                 "${KIPRJMOD}/../dino_v0_0_2/dino_v0_0_2.kicad_sym")
+                 "${KIPRJMOD}/../../dino_v0_0_2/dino_v0_0_2.kicad_sym")
     _add_lib_row(os.path.join(card, "fp-lib-table"), "fp", LIB,
-                 f"${{KIPRJMOD}}/../{LIB}/{LIB}.pretty")
+                 f"${{KIPRJMOD}}/../../{LIB}/{LIB}.pretty")
     # and the core lets go of it
     os.remove(src_path)
     root_path = os.path.join(core, "dino_v0_0_2.kicad_sch")

@@ -163,8 +163,10 @@ Each of these exists because something went wrong first:
 ```
 dino_v0_0_2/     KiCad project: the mainboard schematics and the Rev 1.0 PCB
 dino_bus/        card-edge connector symbol and socket footprint
-dino_io/         card 0, the DIP switch card
-dino_serial/     card 1, the 16550 serial card
+peripherals/     every peripheral card's KiCad project, one folder each:
+                   dino_io (card 0, the DIP switch card), dino_serial (card 1, the 16550 serial card),
+                   dino_proto (the prototype card), dino_proto_interface (its library for guest
+                   designs) and the designs drawn on it (dino_proto_io, ...)
 asm/             program sources (.asm); asm/ram/ loads over serial
 roms/            the burned images, CRCs and expected outputs (roms/README.md)
 docs/notes/      generators, design notes, host tests

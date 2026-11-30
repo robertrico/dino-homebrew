@@ -35,7 +35,7 @@ def _dip(offset, ctx):
 
 CARDS = {
     'dino_io': {
-        'kind': 'kicad', 'sch': 'dino_io/dino_io.kicad_sch', 'window': 0,
+        'kind': 'kicad', 'sch': 'peripherals/dino_io/dino_io.kicad_sch', 'window': 0,
         'io_in': [('SW1', str(i + 1), f'io_SW{i}') for i in range(8)],
         'io_out': [],
         'bind': {**{f'io_SW{i}_xo': "1'b0" for i in range(8)},
@@ -44,7 +44,7 @@ CARDS = {
         'oracle': _dip,
     },
     'dino_serial': {
-        'kind': 'kicad', 'sch': 'dino_serial/dino_serial.kicad_sch', 'window': 1,
+        'kind': 'kicad', 'sch': 'peripherals/dino_serial/dino_serial.kicad_sch', 'window': 1,
         'io_in': [('J1', '3', 'io_SIN')],          # FTDI header RX into SIN
         'io_out': [('J1', '4', 'io_SOUT')],        # SOUT out to the header
         'bind': {'io_SIN_xo': 'sin', 'io_SIN_xe': "1'b1"},
