@@ -175,10 +175,10 @@ pins good (2026-09-29). An alternative form, `AND(WRITE_DIR, TO0)` on
   Master Resets and 1 hang in 9 runs; with MR buffered too, 0 wrong in
   4000 first reads, 0 resets in 10 runs, typed digits 0 wrong in 9000 FIFO
   off and 0 in 9000 FIFO on. The same card without the '244 is the 11-27 numbers above. Open: 10
-  runs are a small count for the resets (2 in 9 before); the '244 is `U105`, drawn in `dino_serial/` 2026-11-28 (ERC 0 errors,
+  runs are a small count for the resets (2 in 9 before); the '244 is `U105`, drawn in `peripherals/dino_serial/` 2026-11-28 (ERC 0 errors,
   the 3 old warnings; netlist as built; FPGA twin with it in J2's card:
   132/132 vs the oracle and the nine `--cards` runs byte-identical to
-  10-30; `dino_serial.kicad_pcb` does not have it yet).
+  10-30; `peripherals/dino_serial/dino_serial.kicad_pcb` does not have it yet).
   Measured with a 5 cm probe ground (null +-0.08 V): A0 at `U103.28` rides
   at 0.20 V and peaks 0.44-0.64 V, 34-36 ns after `~RD` falls, four
   captures, none above 0.8 V. A clip-lead probe reads 0.25-1.2 V of pickup
@@ -326,8 +326,8 @@ through the transparent '373s). All 15 `src=ROM` rows carry `mux_pc=True`.
 **Memory map.** ROM 0x0000-0x3FFF (`U24`), I/O window 0x4000-0x7FFF
 (`U74` '00 + `U75` '32 on the memory board; eight 2K slots decoded on
 M11-M13), RAM 0x8000-0xFFFF (`U26`). Card 0 = the DIP switch at 0x4000
-(`dino_io/`'s `U76` '138 -- not the ALU board's `U76` '157). Card 1 = the serial card at 0x4800 (`U101` '138, `U102`
-'245, `U103` PC16550D, `U105` '244, `dino_serial/`), 9600 8N1, 3.6864 MHz can.
+(`peripherals/dino_io/`'s `U76` '138 -- not the ALU board's `U76` '157). Card 1 = the serial card at 0x4800 (`U101` '138, `U102`
+'245, `U103` PC16550D, `U105` '244, `peripherals/dino_serial/`), 9600 8N1, 3.6864 MHz can.
 `U105` (enables grounded) buffers the slot's control lines at the UART
 (netlist 2026-11-28): `M0-M2` 2/4/6 -> 18/16/14 -> `U103.28/.27/.26` (`SA0-SA2`),
 `~IO_RD_Q` 11 -> 9 -> `U103.21` (`~SER_RD`), `~IO_WR` (`U75.6`) 13 -> 7 ->
@@ -520,6 +520,14 @@ Each is a rule because something broke. The narrative behind each is in
                                     Blender Cycles (`make case-render`)
     docs/brand/build.py             the DINO wordmark, monogram and front
                                     panel SVGs; case_gen reads the panel
+    docs/notes/protosnap_gen.py     ProtoSnap's data and server: the card's holes
+                                    and pads from the board, a KiCad guest
+                                    netlist, footprints -> project.json
+                                    (`make protosnap`, `make protosnap-test`)
+    docs/notes/protosnap_models_gen.py  generic DIP/header/cap/can STLs
+    docs/notes/proto_card_gen.py --interface   the interface library
+                                    `peripherals/dino_proto_interface/` and the starter
+                                    `peripherals/dino_proto_io/`, board untouched
 
 `simulate()` in `progrom_gen.py` interprets the real microcode rows and
 computes what `OB` should read; it is the answer key, and it is not the
@@ -587,7 +595,9 @@ the oracle with the slot table, HALT, no contention; `deadbeef` `0x5A`. The
 slot rewrite left every pre-existing result byte-identical, ticks included
 (`docs/captures/fpga_twin/2026-10-30_suite_{before,after}_slots.log`).
 `test_fpga_twin.py` 32/32 (chip pins against all three netlists, every
-f_ model against its netsim model), `test_fpga_slots.py` 37/37; 17 planted
+f_ model against its netsim model), `test_fpga_slots.py` 37/37 (both since
+retired or trimmed to the mainboard alone, 2026-11-30: with the machine on a
+PCB, tests that combine peripherals are not worth keeping); 17 planted
 faults (pin swaps, a dropped driver, a crossed edge or socket pin, a
 miswired slot, model bugs, a card driving on a write) all caught. Bitstreams
 build at 123.6 MHz Fmax (PASS at 48). On the Versa at 1.0 MHz (before the
@@ -598,9 +608,15 @@ more. After it, on the Versa with the slot table: `PROG_deadbeef` `0x5A`
 (card 2 answering through J3; Rico read the LEDs). Versa LEDs read OB
 bit 7 on D25; DIPs are SW1, bit 7 on H2.
 
-**FACT (2026-10-30):** `pytest docs/notes` (the whole host suite,
-nothing ignored, Python 3.14 + pytest): 725 passed, 0 failed (the FPGA twin's
-`test_fpga_twin.py` and `test_fpga_slots.py` included). The tools follow the schematic as built
+**FACT (2026-11-30):** `pytest docs/notes` (the whole host suite,
+nothing ignored, Python 3.14 + pytest, `~/.venvs/dino-cad`): 910 passed, 4
+failed, 12m34 (966 passed before the card-combination tests were retired
+that day). The four failures all predate that move: `test_case_gen.py`
+(`test_brand_panel_matches_the_case_panel`, `test_parted_for_glue`) and
+`test_proto_card.py` (`test_routed_board_is_drc_silent_and_complete`: the
+stroke of Rico's TrueType text block, red until that text changes;
+`test_schematic_on_disk_is_the_generators`: Rico re-saved `dino_proto`'s
+schematic in KiCad). The tools follow the schematic as built
 (Rico): the continuity tool joins a label shared between sheets as KiCad
 does; card zero's edge follows the 10-29 bus pinout (`bus_gen`); the
 block ladder and the rig pinmap are retired with their tests.
