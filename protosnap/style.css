@@ -235,13 +235,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 .ps .bar .lay { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1560px) { .ps .bar .model { display: none; } }
 @media (max-width: 1480px) { .ps .bar .btn .key, .ps .bar .seg .key { display: none; } }
-@media (max-width: 1400px) {
+@media (max-width: 1500px) {
   .ps .bar .lbl-design { display: none; }
   .ps .bar { gap: 7px; }
   .ps .btn { padding: 0 9px; }
   .ps .seg button { min-width: 0; padding: 0 8px; }
   .ps .bar .project { max-width: 110px; }
 }
-@media (max-width: 1260px) { .ps .bar .brand { display: none; } .ps .bar .btn { padding: 0 7px; } }
+@media (max-width: 1320px) { .ps .bar .brand { display: none; } .ps .bar .btn { padding: 0 7px; } }
 
 .ps .bar .lay > .menu { white-space: normal; flex-shrink: 1; }
