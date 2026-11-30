@@ -71,3 +71,8 @@ case/gen/
 /fpga/sim/program_counter
 /fpga/sim/registers_a_b
 /fpga/sim/stack_pointer
+
+# editor swap files and ProtoSnap undo history
+*.swp
+*.swo
+**/layouts/.history/
