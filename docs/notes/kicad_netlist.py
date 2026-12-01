@@ -102,6 +102,14 @@ def on_seg(p, a, b):
             abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) < 1e-3)
 
 
+def _pin_key(num):
+    """Sort key for a pin number: 3 before 12, and names that are not numbers (the Proto card's
+    pads, `J5.1`, `+5V`) after the numbers, by their own digit runs."""
+    if num.isdigit():
+        return (0, [int(num)])
+    return (1, [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", num) if t])
+
+
 def build_report(path):
     root = parse(tokenize(open(path).read()))
 
@@ -229,7 +237,7 @@ def build_report(path):
             lint.append('DRIVERLESS anon net: ' + ', '.join(sorted(mem)))
 
     lines = []
-    for ref, num, name, pt, et in sorted(pinpts, key=lambda p: (p[0], int(p[1]))):
+    for ref, num, name, pt, et in sorted(pinpts, key=lambda p: (p[0], _pin_key(p[1]))):
         if ref.startswith('#'):
             continue
         r = find(pt)
