@@ -67,8 +67,8 @@ the page to pick up a changed netlist. The layout is saved next to the project a
     make protosnap-test      # pytest, node unit tests, Playwright e2e
 
 E2E serves the committed fixture with the Python standard library, so it needs only Node and
-Chrome (Chromium in CI, `.github/workflows/protosnap.yml`). Locally it drives the installed
-Chrome. Add `?lowfx=1` to the page URL for flat lighting without shadows (the tests do).
+Chrome. It drives the installed Chrome (there is no CI here; `CI=1` makes it use Playwright's
+Chromium). Add `?lowfx=1` to the page URL for flat lighting without shadows (the tests do).
 
 ## Not in v1
 
