@@ -725,7 +725,7 @@ def interface_symbol_block(prefix=""):
 def interface_pad_positions(pcb):
     """{pad id: (x, y)} card-relative mm: the interface pads from the board, the
     rails at the first hole of their first strip."""
-    import protosnap_gen as pl
+    import proto_board_gen as pl
     pos = {f'{p["ref"]}.{p["pad"]}': (round(p["x"] - BX, 3), round(p["y"] - BY, 3))
            for p in pl.read_board_pads(pcb) if p["ref"] in pl.INTERFACE_REFS}
     holes, strips = pl.holes_json()

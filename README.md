@@ -179,7 +179,6 @@ peripherals/     every peripheral card's KiCad project, one folder each:
                    dino_proto_io         card 0, the DIP switch card, drawn on the Proto card
                    dino_proto_serial     card 1, the serial card being rebuilt on it
                                          (dino_cf, CompactFlash, sits inside it)
-protosnap/       ProtoSnap, a 3D layout tool for designs on the Proto card
 asm/             program sources (.asm); asm/ram/ loads over serial
 roms/            the burned images, CRCs and expected outputs (roms/README.md)
 netsim/          the netsim twin: Verilog models, testbench and generated netlist
@@ -192,8 +191,7 @@ datasheets/      74-series and memory parts
 ```
 
 The rest of the host tests sit beside what they test: `peripherals/<card>/tests`,
-`dino_bus/tests`, `fpga/tests`, `netsim/tests`, `case/tests`,
-`protosnap/test/python`. `pytest.ini` at the root puts `docs/notes` and the
+`dino_bus/tests`, `fpga/tests`, `netsim/tests`, `case/tests`. `pytest.ini` at the root puts `docs/notes` and the
 other generator directories on the import path.
 
 | Script (`docs/notes/`) | Emits |
@@ -209,7 +207,7 @@ other generator directories on the import path.
 | `netsim_gen.py` | the netsim twin: the Rev 1.0 netlist as gate-level Verilog (`netsim/`) |
 | `netsim_run.py`, `netsim_suite.py` | one image, or every runnable image, on the twin against the oracle (`make twin`) |
 | `proto_card_gen.py` | the Proto card project; `--interface` rewrites `peripherals/dino_proto_interface/` |
-| `protosnap_gen.py`, `protosnap_models_gen.py` | ProtoSnap's project data and server (`make protosnap`); generic part STLs |
+| `proto_board_gen.py` | the Proto card as data: pads, holes, rails, one board JSON (what the ProtoSnap app bundles) |
 | `case_gen.py`, `case_render.py` | the case from the Rev 1.0 PCB (`make case`, `make case-render`) |
 | `repo_paths.py` | where each generator finds the repo's folders |
 
@@ -232,8 +230,7 @@ make load-<name>        # asm/ram/<name>.asm over serial into RAM
 make monitor            # minicom on the serial card
 make twin               # netsim twin, every ROM-only image vs the oracle
 make fpga-twin          # FPGA twin with its slot table, every image vs the oracle
-make protosnap          # ProtoSnap on http://127.0.0.1:8765/ (see protosnap/README.md)
-make protosnap-test     # its pytest, node unit tests and Playwright e2e
+make protosnap          # ProtoSnap from its own repo: PROTOSNAP_APP=<protosnap-app checkout>
 make case               # the case (needs the build123d venv, see the Makefile)
 ```
 
@@ -277,11 +274,14 @@ Proto-card cards).
 
 ## ProtoSnap
 
-`protosnap/` is a 3D layout tool for designs drawn on the Proto card: a
-shelf of the circuit's parts, a ratsnest, a wire pen that routes along
-rows and columns, a Verify report with the solder order and cut list, and
-wire name tags. `make protosnap` serves `peripherals/dino_proto_io` by
-default; `make protosnap PROTOSNAP_GUEST=<kicad project dir>` serves another.
+ProtoSnap is a 3D layout tool for designs drawn on the Proto card: a shelf of the
+circuit's parts, a ratsnest, a wire pen that routes along rows and columns, a
+Verify report with the solder order and cut list, and wire name tags. It started
+here and lives in its own repo now (`protosnap-app`). `make protosnap
+PROTOSNAP_APP=<checkout>` opens `peripherals/dino_proto_io` in it;
+`PROTOSNAP_GUEST=<kicad project dir>` opens another. This repo keeps the card
+itself (`proto_card_gen.py`, `proto_board_gen.py`) and a test that the app's
+bundled copy of the card still matches it (it runs when `PROTOSNAP_APP` is set).
 
 ---
 

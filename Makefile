@@ -209,28 +209,18 @@ case-test:
 	$(CAD_PY) -m pytest -q -p no:warnings case/tests/test_case_gen.py
 
 # ---- ProtoSnap ---------------------------------------------------------
-# The 3D layout tool for the DINO Proto card (docs/superpowers/specs/2026-11-29-
-# proto-layout-design.md). The page is protosnap/; docs/notes/protosnap_gen.py
-# builds its project from a KiCad guest project and serves it on localhost.
-#     make protosnap                    serve peripherals/dino_proto_io on :8765
-#     make protosnap-fixture            rewrite the committed test fixture
-#     make protosnap-test               pytest, node unit tests, Playwright e2e
-# The e2e run needs only Chrome and Node: it serves the fixture, no KiCad.
+# The 3D layout tool for designs on the DINO Proto card is its own repo now
+# (protosnap-app). This repo keeps the card: proto_card_gen.py, the board as
+# data (proto_board_gen.py) and a test that the app's bundled copy still
+# matches it (PROTOSNAP_APP=<checkout> make test-peripherals).
+#     make protosnap PROTOSNAP_APP=~/Development/protosnap-app
 PROTOSNAP_GUEST ?= peripherals/dino_proto_io
+PROTOSNAP_APP ?= ../protosnap-app
 
-# 'protosnap' is also a directory: without this, make calls the target up to date
-.PHONY: protosnap protosnap-fixture protosnap-test
-
+.PHONY: protosnap
 protosnap:
-	$(CAD_PY) docs/notes/protosnap_gen.py --serve $(PROTOSNAP_GUEST)
-
-protosnap-fixture:
-	$(CAD_PY) docs/notes/protosnap_gen.py --fixture
-
-protosnap-test:
-	$(CAD_PY) -m pytest -q -p no:warnings protosnap/test/python
-	cd protosnap && npm ci --no-audit --no-fund && node --test "test/unit/*.test.mjs"
-	cd protosnap && npx playwright test
+	@test -x $(PROTOSNAP_APP)/bin/protosnap || { echo "no ProtoSnap at $(PROTOSNAP_APP): set PROTOSNAP_APP to a protosnap-app checkout"; exit 1; }
+	$(PROTOSNAP_APP)/bin/protosnap $(PROTOSNAP_GUEST)
 
 # ---- serial ------------------------------------------------------------
 # Copied from intel-8008-vhdl/projects/b8008_monitor 2026-09-04. The serial

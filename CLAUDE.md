@@ -522,11 +522,13 @@ Each is a rule because something broke. The narrative behind each is in
                                     Blender Cycles (`make case-render`)
     docs/brand/build.py             the DINO wordmark, monogram and front
                                     panel SVGs; case_gen reads the panel
-    docs/notes/protosnap_gen.py     ProtoSnap's data and server: the card's holes
-                                    and pads from the board, a KiCad guest
-                                    netlist, footprints -> project.json
-                                    (`make protosnap`, `make protosnap-test`)
-    docs/notes/protosnap_models_gen.py  generic DIP/header/cap/can STLs
+    docs/notes/proto_board_gen.py   the Proto card as data: every pad from the
+                                    PCB, the holes and rails, one board JSON.
+                                    The ProtoSnap app (its own repo,
+                                    protosnap-app) bundles a copy;
+                                    test_protosnap_app_sync.py holds the copy
+                                    to it when PROTOSNAP_APP is set
+                                    (`make protosnap PROTOSNAP_APP=<checkout>`)
     docs/notes/proto_card_gen.py --interface   the interface library
                                     `peripherals/dino_proto_interface/` and the starter
                                     `peripherals/dino_proto_io/`, board untouched
@@ -538,7 +540,7 @@ beside what they test, never in `docs/notes/` (which holds the generators and
 tools, except the FPGA twin's, which live in `fpga/generators/`): the machine in `tests/system/`, the KiCad tooling in `tests/kicad/`,
 each peripheral in `peripherals/<card>/tests/`, the bus library in
 `dino_bus/tests/`, the FPGA twin in `fpga/tests/`, netsim in `netsim/tests/`,
-the case in `case/tests/`, ProtoSnap's Python in `protosnap/test/python/`.
+the case in `case/tests/`.
 `pytest.ini` puts `docs/notes` on the import path; `make test` runs them all,
 `make test-system|test-kicad|test-peripherals|test-fpga` a part. Adding an instruction costs a three-ROM
 burn; CRCs are pinned literals so a reburn is always deliberate. New
@@ -630,9 +632,9 @@ oracle. The twin is logic only, so it says nothing for or against the
 contention); `dino_proto_io` straps DIR low and enables it from `~CARD_RD`.
 
 **FACT (2026-11-30):** `pytest` from the repo root (the whole host suite,
-nothing ignored, Python 3.14 + pytest, `~/.venvs/dino-cad`): 908 passed, 1
-skipped, 4 failed, 12m42 after the tests moved out of `docs/notes` and the
-Proto-card twin tests went in (910 passed before the serial card's own 26 tests
+nothing ignored, Python 3.14 + pytest, `~/.venvs/dino-cad`): 804 passed, 1
+skipped, 4 failed, 12m28, with ProtoSnap and its 126 Python tests moved out to
+their own repo (908 passed with them; 910 before the serial card's own 26 tests
 were retired; 966 before the card-combination tests were retired that day). The four failures all predate that move: `test_case_gen.py`
 (`test_brand_panel_matches_the_case_panel`, `test_parted_for_glue`) and
 `test_proto_card.py` (`test_routed_board_is_drc_silent_and_complete`: the

@@ -490,7 +490,7 @@ class TestInterface(unittest.TestCase):
         return out
 
     def test_footprint_pads_equal_the_boards_pads_relative_to_the_origin(self):
-        import protosnap_gen as pl
+        import proto_board_gen as pl
         raw = pl.read_board_pads(self.PCB)
         board = {f'{p["ref"]}.{p["pad"]}': (round(p["x"] - pc.BX, 3), round(p["y"] - pc.BY, 3))
                  for p in raw if p["ref"] in pl.INTERFACE_REFS}
@@ -501,7 +501,7 @@ class TestInterface(unittest.TestCase):
             self.assertAlmostEqual(fp[k][1], v[1], 2, k)
 
     def test_rail_pads_sit_on_their_rails(self):
-        import protosnap_gen as pl
+        import proto_board_gen as pl
         holes, strips = pl.holes_json()
         at = {h["id"]: h for h in holes}
         pads = self._fp_pads()

@@ -35,7 +35,7 @@ def squash(text):
 
 
 def test_the_bundled_board_has_the_core_of_a_fresh_export_of_the_card():
-    import protosnap_gen as pg                                    # reads the PCB with KiCad's python
+    import proto_board_gen as pg                                  # reads the PCB with KiCad's python
     if not os.path.exists(pc.KICAD_PY):
         pytest.skip("KiCad's python")
     mine = pg.board_json()

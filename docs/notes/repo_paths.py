@@ -12,8 +12,7 @@ FPGA_GEN = os.path.join(REPO, "fpga", "generators")           # the FPGA twin's 
 
 # Every directory that holds host tests. test_suite_reachability walks these.
 TEST_ROOTS = [os.path.join(REPO, p) for p in (
-    "tests/system", "tests/kicad", "peripherals", "dino_bus", "fpga/tests", "netsim/tests", "case/tests",
-    "protosnap/test/python")]
+    "tests/system", "tests/kicad", "peripherals", "dino_bus", "fpga/tests", "netsim/tests", "case/tests")]
 
 
 def test_files():

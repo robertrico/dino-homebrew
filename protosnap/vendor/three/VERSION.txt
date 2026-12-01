@@ -1,1 +1,0 @@
-three.js 0.187.0 (npm 'three'), 2026-11-29: build/three.module.js, build/three.core.js, examples/jsm/{controls/OrbitControls,loaders/GLTFLoader,loaders/STLLoader,environments/RoomEnvironment,utils/BufferGeometryUtils,utils/SkeletonUtils}.js, LICENSE (MIT).
